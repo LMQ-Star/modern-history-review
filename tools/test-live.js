@@ -36,7 +36,7 @@ function webkitExe() {
   assert(text.includes("沛沛专属"), "live profile");
   assert(text.includes("目标"), "live target");
   assert(text.includes("按章刷题"), "live chapter section");
-  assert(text.includes("冲刺计划"), "live sprint plan");
+  assert(text.includes("天过完"), "live sprint plan");
   assert(text.includes("看题背答案"), "live read-through entry");
 
   const liveData = await page.evaluate(() => {
