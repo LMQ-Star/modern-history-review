@@ -66,7 +66,7 @@ const server = http.createServer((req, res) => {
   });
   await page.waitForSelector("#main .page");
   const homeText = await page.locator("#main").innerText();
-  assert(homeText.includes("南华大学 · 沛沛专属"), "home profile");
+  assert(homeText.includes("沛沛专属"), "home profile");
   assert(homeText.includes("目标"), "home target");
   assert(await page.locator(".chapter-btn").count() >= 4, "home chapter buttons");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -101,7 +101,7 @@ const server = http.createServer((req, res) => {
   // 词条与来源页
   await page.click('#tabbar [data-path="terms"]');
   await page.waitForSelector("#termSearch");
-  assert((await page.locator("#main").innerText()).includes("正式名解"), "terms page");
+  assert((await page.locator("#main").innerText()).includes("名词解释"), "terms page");
   const search = page.locator("#termSearch");
   await search.fill("五四");
   await page.waitForFunction(() => document.querySelector("#termList").innerText.includes("五四运动"));
@@ -134,7 +134,7 @@ const server = http.createServer((req, res) => {
   await dpage.evaluate(() => window.__MH_TEST__.setState({ settings: { target: 70, dailyQuestions: 2 }, customData: window.__FIXTURE__ }));
   await dpage.waitForSelector("#main .page");
   const dtext = await dpage.locator("#main").innerText();
-  assert(dtext.includes("南华大学 · 沛沛专属"), "desktop profile");
+  assert(dtext.includes("沛沛专属"), "desktop profile");
   assert(dtext.includes("目标"), "desktop target");
   const doverflow = await dpage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(doverflow <= 1, "desktop horizontal overflow: " + doverflow);

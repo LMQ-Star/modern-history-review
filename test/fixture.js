@@ -6,7 +6,7 @@ window.__FIXTURE__ = {
     school: "南华大学",
     grade: "沛沛专属",
     major: "",
-    profileText: "南华大学 · 沛沛专属",
+    profileText: "沛沛专属",
     scope: "中国近现代史（1840 年至今）· 测试夹具",
     textbook: "《中国近现代史纲要》（2023 年版）· 测试夹具",
     target: 60,

@@ -56,7 +56,7 @@ git push origin main
 改了静态文件后，修改 `sw.js` 的：
 
 ```js
-const CACHE = "mhr-v1.0.0";
+const CACHE = "mhr-v1.0.1";
 ```
 
 把版本号加一，例如 `mhr-v0.1.1`，避免手机一直用旧缓存。

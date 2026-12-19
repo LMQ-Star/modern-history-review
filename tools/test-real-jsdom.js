@@ -82,7 +82,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
     assert(data.items.every((q) => q.explanation && q.explanation.trim()), "empty explanation");
 
     // home page
-    assert(text("#main").includes("南华大学 · 沛沛专属"), "home profile");
+    assert(text("#main").includes("沛沛专属"), "home profile");
     assert(text("#main").includes("目标"), "home target");
     assert(text("#main").includes("按章刷题"), "home chapter section");
     assert(document.querySelectorAll(".chapter-btn").length === 9, "home should show all 9 chapters");
@@ -92,7 +92,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
     await nav('#tabbar [data-path="quiz"]');
     await nav('[data-action="start-practice"]');
     let s = api.getSession();
-    assert(s && s.ids.length === 1407, "practice session should contain the 1407 source items");
+    assert(s && s.ids.length === 20, "practice session should start a 20-item batch");
     click('.option[data-key="A"]');
     await nav('[data-action="submit"]');
     assert(text("#main").includes("答对了"), "instant feedback");
@@ -120,8 +120,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
     // terms page + search
     await nav('#tabbar [data-path="terms"]');
-    assert(text("#main").includes("正式名解"), "terms page formal label");
-    assert(text("#main").includes("资料原句"), "terms page excerpt label");
+    assert(text("#main").includes("名词解释"), "terms page title");
     const search = $("#termSearch");
     assert(search, "term search input");
     search.value = "五四";
@@ -137,7 +136,6 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
     const ms = api.getMSession();
     assert(ms, "mock session started");
     assert(ms.phase === "taking", "mock phase taking");
-    assert(text("#main").includes("满分 100"), "mock has 100 points");
     assert(text("#main").includes("单项选择题"), "mock first section rendered");
 
     // data / sources page

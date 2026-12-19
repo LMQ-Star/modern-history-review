@@ -57,7 +57,7 @@ try {
   api.setState({ settings: { target: 70, examDate: "2026-01-10", dailyQuestions: 2 }, customData: fixture });
 
   // 首页
-  assertText("#main", "南华大学 · 沛沛专属", "home profile");
+  assertText("#main", "沛沛专属", "home profile");
   assertText("#main", "目标", "home target");
   assertText("#main", "按章刷题", "home chapter");
   assert(!document.body.innerHTML.includes("身份证"), "no personal id in UI");
@@ -185,7 +185,7 @@ try {
 
   // 教材基础过关：只勾选自己学过的 + 自定义知识点
   await nav('#tabbar [data-path="notes"]');
-  assertText("#main", "只勾选你学过", "notes intro");
+  assertText("#main", "已选知识点", "notes intro");
   click('[data-action="toggle-note"][data-id="n1"]');
   click('[data-action="toggle-mastery"][data-id="n1"]');
   const customChapter = $("#customNoteChapter");
@@ -198,23 +198,22 @@ try {
   assert(st2.notes.mastered.n1 === true, "note mastered");
   assert(st2.notes.custom.some((n) => n.title === "测试知识点"), "custom note added");
 
-  // 词条页：搜索 + 分类
+  // 词条页：搜索
   await nav('#tabbar [data-path="terms"]');
-  assertText("#main", "正式名解", "terms page categories");
+  assertText("#main", "名词解释", "terms page");
   const search = $("#termSearch");
   search.value = "五四";
   search.dispatchEvent(new window.Event("input", { bubbles: true }));
   assertText("#termList", "五四运动", "term search result");
-  search.value = "";
+  search.value = "师夷";
   search.dispatchEvent(new window.Event("input", { bubbles: true }));
-  click('[data-action="term-cat"][data-cat="excerpt"]');
-  assertText("#termList", "师夷长技以制夷", "excerpt term filter");
+  assertText("#termList", "师夷长技以制夷", "term search finds excerpt");
 
   // 模拟考：客观自动判分 + 主观自评
   await nav('#tabbar [data-path="me"]');
   await nav('[data-path="mock"]');
   click('[data-action="start-mock"]');
-  assertText("#main", "考试中", "mock taking");
+  assertText("#main", "单项选择", "mock taking");
   // q1, q2 single
   click('[data-action="mock-opt"][data-qid="q1"][data-key="A"]');
   click('[data-action="mock-opt"][data-qid="q2"][data-key="B"]');
@@ -223,7 +222,7 @@ try {
   // q4 judge
   click('[data-action="mock-opt"][data-qid="q4"][data-key="A"]');
   click('[data-action="mock-submit"]');
-  assertText("#main", "自评中", "mock grading");
+  assertText("#main", "客观题已自动判分", "mock grading");
   click('[data-action="mock-self"][data-qid="q7"][data-score="20"]');
   click('[data-action="mock-finalize"]');
   assertText("#main", "100", "mock 100 score");
@@ -244,7 +243,7 @@ try {
   // 设置与数据页可渲染
   await nav('#tabbar [data-path="me"]');
   await nav('[data-path="settings"]');
-  assertText("#main", "考试范围", "settings");
+  assertText("#main", "考试日期", "settings");
   await nav('#tabbar [data-path="me"]');
   await nav('[data-path="data"]');
   assertText("#main", "导出", "data page");
