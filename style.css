@@ -592,3 +592,74 @@ h1, h2, h3, .serif, .brand b, .sheet-head b, .note-head b, .round-card b, .compa
   .chapter-grid { gap: 8px; }
   .chapter-btn { min-height: 62px; padding: 11px 12px; }
 }
+
+/* 冲刺计划与看题背答案：字大、答案醒目、少解释 */
+.read-plan {
+  margin: 0 0 18px; padding: 16px 16px 15px; border-radius: 22px;
+  background: linear-gradient(135deg, #7a1f2b, #9a3340); color: #fff;
+  box-shadow: 0 5px 18px rgba(122, 31, 43, .18);
+}
+.read-plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.read-plan-head span { font-size: 13px; opacity: .82; }
+.read-plan-head b { font-size: 19px; line-height: 1.3; text-align: right; }
+.read-plan p { margin: 7px 0 10px; font-size: 14px; opacity: .92; }
+.read-plan .progress-line { background: rgba(255, 255, 255, .22); }
+.read-plan .progress-line i { background: #fff; }
+.read-plan-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.read-plan-foot span { font-size: 14px; opacity: .92; }
+.read-plan .btn.primary { background: #fff; color: #7a1f2b; box-shadow: none; }
+.read-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px; margin-bottom: 10px; border-radius: 17px;
+}
+.read-entry b { display: block; font-size: 18px; }
+.read-entry span { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.read-entry .btn { flex: 0 0 auto; min-height: 44px; }
+.quick small { font-size: 12.5px; }
+.read-wrap .quiz-top .meta b { font-size: 18px; }
+.read-wrap .quiz-top .meta span { font-size: 14px; }
+.read-wrap .quiz-top .timer { font-size: 16px; }
+.read-card { padding: 19px 18px 18px; }
+.read-head { display: flex; align-items: center; gap: 10px; }
+.read-head .pill { font-size: 14px; }
+.key-pill {
+  margin-left: auto; display: inline-flex; align-items: center; padding: 5px 11px;
+  border-radius: 999px; background: var(--gold); color: #fff; font-size: 14px; font-weight: 800;
+}
+.read-stem { font-size: 21px; line-height: 1.62; font-weight: 700; margin: 14px 0 17px; }
+.read-material { font-size: 15px; line-height: 1.7; background: var(--card2); border-radius: 13px; padding: 12px; margin-bottom: 13px; }
+.read-options { display: flex; flex-direction: column; gap: 9px; }
+.read-option {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+  font-size: 16.5px; line-height: 1.5; color: var(--ink);
+}
+.read-option .k {
+  flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center;
+  border-radius: 9px; background: var(--card2); color: var(--muted); font-weight: 850; font-size: 15px;
+}
+.read-option .txt { flex: 1; min-width: 0; }
+.read-option.correct { border-color: rgba(38, 115, 77, .42); background: var(--good-soft); }
+.read-option.correct .k { background: var(--good); color: #fff; }
+.ra-check { flex: 0 0 auto; color: var(--good); font-size: 18px; font-weight: 900; margin-left: auto; }
+.read-answer {
+  margin-top: 17px; padding: 15px 16px; border-radius: 17px;
+  background: var(--good-soft); border: 1px solid rgba(38, 115, 77, .28);
+}
+.ra-label { font-size: 14px; font-weight: 850; color: var(--good); letter-spacing: .4px; }
+.ra-text { font-size: 30px; line-height: 1.2; font-weight: 900; color: var(--ink); margin-top: 4px; }
+.ra-text.long { font-size: 18px; line-height: 1.65; font-weight: 700; }
+.ra-detail { font-size: 17px; line-height: 1.55; margin-top: 5px; }
+.read-key { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 15px; }
+.rk-label { font-size: 15px; font-weight: 850; color: var(--gold); margin-right: 2px; }
+.read-key-text { font-size: 15px; font-weight: 700; }
+.read-key .term-chip { font-size: 14px; padding: 6px 11px; }
+.read-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 19px; }
+.read-actions .btn { min-height: 52px; font-size: 16px; border-radius: 14px; }
+.feedback .fb-title { font-size: 16px; }
+.feedback .fb-line { font-size: 16px; }
+@media (max-width: 380px) {
+  .read-plan-head b { font-size: 17px; }
+  .read-stem { font-size: 19px; }
+  .ra-text { font-size: 26px; }
+}

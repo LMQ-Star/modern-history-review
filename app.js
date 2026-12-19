@@ -38,6 +38,7 @@
   let TERM_BY_NAME = new Map();
   let TERM_REGEX = null;
   let VIRTUAL_TERMS = new Map();
+  let HOT_TERMS = new Set();
   let SESSION = null;
   let MSESSION = null;
   let toastTimer = 0;
@@ -58,6 +59,12 @@
   function todayKey(ts) {
     const d = new Date(ts || Date.now());
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function dayKeyOffset(offset) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + Number(offset || 0));
+    return todayKey(d.getTime());
   }
   function esc(s) {
     return str(s).replace(/[&<>"']/g, function (c) {
@@ -241,6 +248,13 @@
     ))).filter(function (n) { return n.length >= 2; }).sort(function (a, b) { return b.length - a.length; });
     TERM_REGEX = names.length ? new RegExp(names.map(escapeRegExp).join("|"), "g") : null;
     VIRTUAL_TERMS = new Map();
+    const hot = {};
+    DATA.items.filter(function (q) { return q.origin === "资料原题"; }).forEach(function (q) {
+      arr(q.keywords).forEach(function (id) { hot[id] = (hot[id] || 0) + 1; });
+    });
+    HOT_TERMS = new Set(Object.keys(hot).filter(function (id) {
+      return hot[id] >= 8 && id.indexOf("overview-") !== 0;
+    }));
   }
   function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
@@ -250,6 +264,7 @@
       version: VERSION,
       settings: { theme: "light", target: Number(BASE_BANK.meta.target) || 60, examDate: BASE_BANK.meta.examDate || "", dailyQuestions: Number(BASE_BANK.meta.dailyQuestions) || 20 },
       progress: {},
+      read: {},
       wrong: {},
       rounds: {
         1: { done: {}, skipped: {} },
@@ -274,6 +289,7 @@
       const out = Object.assign({}, d, s);
       out.settings = Object.assign({}, d.settings, s.settings || {});
       out.progress = s.progress && typeof s.progress === "object" ? s.progress : {};
+      out.read = s.read && typeof s.read === "object" ? s.read : {};
       out.wrong = s.wrong && typeof s.wrong === "object" ? s.wrong : {};
       out.rounds = Object.assign({}, d.rounds, s.rounds || {});
       [1, 2, 3].forEach(function (r) {
@@ -379,6 +395,56 @@
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return Math.ceil((d.getTime() - today.getTime()) / 86400000);
+  }
+  function readPlan() {
+    const src = sourceItems();
+    const today = todayKey();
+    let unseen = 0, due = 0, mastered = 0, todaySeen = 0;
+    src.forEach(function (q) {
+      const r = state.read && state.read[q.id];
+      if (!r) { unseen += 1; return; }
+      if (r.lastDay === today) todaySeen += 1;
+      if ((r.stage || 0) >= 5) mastered += 1;
+      else if (!r.due || r.due <= today) due += 1;
+    });
+    const left = examCountdown();
+    const days = Math.max(1, left === null ? 7 : left);
+    return {
+      total: src.length, unseen: unseen, due: due, mastered: mastered,
+      todaySeen: todaySeen, days: days,
+      perDay: unseen ? Math.ceil(unseen / days) : 0
+    };
+  }
+  function readDateForStage(stage) {
+    const add = [1, 2, 4, 7, 14][Math.min(4, Math.max(0, Number(stage || 1) - 1))];
+    return dayKeyOffset(add);
+  }
+  function recordRead(q, known) {
+    if (!q) return;
+    if (!state.read || typeof state.read !== "object") state.read = {};
+    const today = todayKey();
+    const r = state.read[q.id] || { seen: 0, stage: 0, due: today, lastDay: "", again: 0 };
+    r.seen = (Number(r.seen) || 0) + 1;
+    r.lastDay = today;
+    r.lastAt = Date.now();
+    if (known) {
+      r.stage = Math.min(5, (Number(r.stage) || 0) + 1);
+      r.due = readDateForStage(r.stage);
+    } else {
+      r.stage = Math.max(0, (Number(r.stage) || 0) - 1);
+      r.again = (Number(r.again) || 0) + 1;
+      r.due = today;
+    }
+    state.read[q.id] = r;
+    save(true);
+  }
+  function hotTermsFor(q) {
+    const list = termsForQuestion(q);
+    const hot = list.filter(function (x) { return HOT_TERMS.has(x.term.id); });
+    const chosen = hot.length ? hot : list.filter(function (x) {
+      return !x.fallback && x.term.category === "formal" && x.term.id.indexOf("overview-") !== 0;
+    });
+    return chosen.slice(0, 2);
   }
   function overallStats() {
     return {
@@ -739,6 +805,16 @@
       '</div>' +
       '</section>';
 
+    if (hasBank) {
+      const plan = readPlan();
+      const dailyTarget = Math.max(1, plan.perDay + plan.due);
+      h += '<section class="read-plan">' +
+        '<div class="read-plan-head"><span>冲刺计划</span><b>' + plan.days + ' 天过完 ' + fmtNum(plan.total) + ' 题</b></div>' +
+        '<p>新学 ' + fmtNum(plan.perDay) + ' 题 · 到期复习 ' + fmtNum(plan.due) + ' 题</p>' +
+        progressBar(plan.todaySeen, dailyTarget) +
+        '<div class="read-plan-foot"><span>今天已看 ' + fmtNum(plan.todaySeen) + ' 题</span><button class="btn primary" type="button" data-action="start-read">看题背答案</button></div>' +
+        '</section>';
+    }
     if (!hasBank) {
       h += '<div class="notice warn">还没有题库，请先导入学习资料。</div>';
     }
@@ -790,6 +866,8 @@
     if (!all.length) {
       h += '<div class="notice warn">还没有题库，请先导入学习资料。</div>';
     } else {
+      const plan = readPlan();
+      h += '<div class="card read-entry"><div><b>看题背答案</b><span>今天新学 ' + fmtNum(plan.perDay) + ' 题 · 到期复习 ' + fmtNum(plan.due) + ' 题</span></div><button class="btn primary" type="button" data-action="start-read">开始</button></div>';
       h += '<div class="section-head"><h2>考前模式</h2></div>';
       h += '<div class="mode-grid">' +
         modeCard("考前 20 题", "错题优先 · 再补新题", "冲", "start-quick") +
@@ -841,6 +919,45 @@
     const ids = wrong.concat(fresh, rest).slice(0, 20).map(function (q) { return q.id; });
     SESSION = newSession(ids, "quick", "考前 20 题", null);
     go("quiz");
+  }
+  function startReadDrill() {
+    const src = sourceItems();
+    if (!src.length) { toast("还没有题库"); return; }
+    const plan = readPlan();
+    const today = todayKey();
+    const due = src.filter(function (q) {
+      const r = state.read && state.read[q.id];
+      return r && (r.stage || 0) < 5 && (!r.due || r.due <= today);
+    }).sort(function (a, b) {
+      const ra = state.read[a.id] || {}, rb = state.read[b.id] || {};
+      return (ra.stage || 0) - (rb.stage || 0) || String(ra.due || "").localeCompare(String(rb.due || ""));
+    });
+    const unseen = src.filter(function (q) { return !(state.read && state.read[q.id]); });
+    const take = Math.max(1, plan.perDay || Math.ceil(unseen.length / plan.days));
+    let ids = due.concat(unseen.slice(0, take)).map(function (q) { return q.id; });
+    if (!ids.length) {
+      const learning = src.filter(function (q) {
+        const r = state.read && state.read[q.id];
+        return r && (r.stage || 0) < 5;
+      });
+      ids = learning.slice(0, Math.max(50, take)).map(function (q) { return q.id; });
+    }
+    if (!ids.length) { toast("这些题已经全部掌握，可以继续自由练习"); return; }
+    SESSION = newSession(ids, "read", "看题背答案", null);
+    SESSION.readKnown = 0;
+    SESSION.readAgain = 0;
+    SESSION.readTotal = ids.length;
+    go("quiz");
+  }
+  function markRead(ok) {
+    const q = currentItem();
+    if (!q || !SESSION) return;
+    recordRead(q, !!ok);
+    SESSION.readKnown = (SESSION.readKnown || 0) + (ok ? 1 : 0);
+    SESSION.readAgain = (SESSION.readAgain || 0) + (ok ? 0 : 1);
+    SESSION.total = (SESSION.total || 0) + 1;
+    SESSION.correct = (SESSION.correct || 0) + (ok ? 1 : 0);
+    advance();
   }
   function registerDynamicItems(list) {
     list.forEach(function (q) {
@@ -906,8 +1023,67 @@
       correct: 0, total: 0, done: false, skipped: 0
     };
   }
+  function renderReadQuiz() {
+    if (!SESSION) return renderPracticeMenu();
+    if (SESSION.done) return renderReadResult();
+    const q = currentItem();
+    if (!q) { SESSION.done = true; return renderReadResult(); }
+    const total = SESSION.ids.length;
+    const hot = hotTermsFor(q);
+    const keyText = str(q.topic || q.chapter || "");
+    let h = '<div class="quiz-wrap read-wrap">';
+    h += '<div class="quiz-top"><button class="back" type="button" data-action="exit-quiz" aria-label="退出本次练习">‹</button><div class="meta"><b>看题背答案</b><span>' + esc(shortChapter(q.chapter)) + '</span></div><span class="timer">' + (SESSION.index + 1) + ' / ' + total + '</span></div>';
+    h += '<div class="quiz-progress"><i style="width:' + pct(SESSION.index, total) + '%"></i></div>';
+    h += '<div class="q-card read-card">';
+    h += '<div class="read-head">' + typeBadge(q.type) + (hot.length || keyText ? '<span class="key-pill">★ 重点</span>' : '') + '</div>';
+    if (q.material) h += '<div class="read-material">' + annotate(q.material) + '</div>';
+    h += '<div class="read-stem serif">' + annotate(q.stem) + '</div>';
+    if (["single", "multi", "judge"].indexOf(q.type) >= 0) {
+      const letters = answerLetters(q);
+      h += '<div class="read-options">';
+      q.options.forEach(function (opt, i) {
+        const key = String.fromCharCode(65 + i);
+        let correct;
+        if (q.type === "judge") correct = (key === "A") === judgeAnswer(q);
+        else correct = letters.length ? letters.indexOf(key) >= 0 : normText(opt) === normText(q.ans);
+        h += '<div class="read-option ' + (correct ? "correct" : "") + '"><span class="k">' + key + '</span><span class="txt">' + annotate(opt) + '</span>' + (correct ? '<span class="ra-check">✓</span>' : '') + '</div>';
+      });
+      h += '</div>';
+    }
+    let main, detail = "";
+    if (q.type === "single" || q.type === "multi") {
+      const letters = answerLetters(q);
+      if (letters.length) {
+        main = letters.join("");
+        detail = letters.map(function (l) { const opt = q.options[l.charCodeAt(0) - 65]; return opt ? opt : ""; }).filter(Boolean).join(' / ');
+      } else main = str(q.ans);
+    } else if (q.type === "judge") main = judgeAnswer(q) ? "正确" : "错误";
+    else if (q.type === "fill") main = fillAccepted(q).join(" / ");
+    else main = str(q.ans) || "（参考答案待补充）";
+    h += '<div class="read-answer"><div class="ra-label">' + (isObjective(q.type) ? "正确答案" : "参考答案") + '</div><div class="ra-text ' + (str(main).length > 28 ? "long" : "") + '">' + esc(main) + '</div>' + (detail ? '<div class="ra-detail">' + esc(detail) + '</div>' : '') + '</div>';
+    if (hot.length) h += '<div class="read-key"><span class="rk-label">重点</span>' + hot.map(function (x) {
+      return '<button type="button" class="term-chip" data-action="term" data-term="' + escAttr(x.term.id) + '">' + esc(x.term.name) + '</button>';
+    }).join("") + '</div>';
+    else if (keyText) h += '<div class="read-key"><span class="rk-label">重点</span><span class="read-key-text">' + esc(keyText) + '</span></div>';
+    h += '<div class="read-actions"><button class="btn bad" type="button" data-action="read-again">再记一次</button><button class="btn primary" type="button" data-action="read-know">记住了</button></div>';
+    h += '</div>';
+    h += '</div>';
+    return h;
+  }
+  function renderReadResult() {
+    const total = Number(SESSION.total) || SESSION.ids.length;
+    const known = Number(SESSION.readKnown) || 0;
+    const again = Number(SESSION.readAgain) || 0;
+    let h = '<div class="page">' + topbar("看题背答案", "本地保存");
+    h += '<div class="result-hero"><div class="big">' + pct(known, total) + '<small>%</small></div><p>这一组过完了 · 记住 ' + known + ' / ' + total + '</p></div>';
+    h += '<div class="card"><div class="notice">还有 ' + again + ' 题点了“再记一次”，已排到今天；继续下一组会优先出现。</div>';
+    h += '<div class="btn-row"><button class="btn primary" type="button" data-action="start-read">继续下一组</button><button class="btn" type="button" data-action="session-home">回到首页</button></div></div>';
+    h += '</div>';
+    return h;
+  }
   function renderQuiz() {
     if (!SESSION) return renderPracticeMenu();
+    if (SESSION.mode === "read") return renderReadQuiz();
     if (SESSION.done) return renderQuizResult();
     const qid = SESSION.ids[SESSION.index];
     const q = ITEM_BY_ID.get(qid);
@@ -1798,6 +1974,9 @@
       case "start-practice": startPractice(); break;
       case "start-quick": startQuick(); break;
       case "start-term-guess": startTermGuess(); break;
+      case "start-read": startReadDrill(); break;
+      case "read-know": markRead(true); break;
+      case "read-again": markRead(false); break;
       case "opt": {
         if (!SESSION) break;
         const q = currentItem();

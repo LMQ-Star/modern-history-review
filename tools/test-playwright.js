@@ -86,6 +86,18 @@ const server = http.createServer((req, res) => {
   await page.evaluate(() => window.__MH_TEST__.setState({ customData: window.__FIXTURE__ }));
   await page.screenshot({ path: path.join(OUT, "mobile-quiz-webkit.png"), fullPage: true });
 
+  // 看题背答案：大答案卡片与重点标注
+  await page.click('#tabbar [data-path="quiz"]');
+  await page.click('[data-action="start-read"]');
+  const readText = await page.locator("#main").innerText();
+  assert(readText.includes("正确答案"), "read mode answer");
+  assert(readText.includes("重点"), "read mode key point");
+  assert(await page.locator(".read-option.correct").count() >= 1, "read mode highlights correct option");
+  const readOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert(readOverflow <= 1, "read mode mobile overflow: " + readOverflow);
+  await page.screenshot({ path: path.join(OUT, "mobile-read-webkit.png"), fullPage: true });
+  await page.click('[data-action="exit-quiz"]');
+
   // 词条与来源页
   await page.click('#tabbar [data-path="terms"]');
   await page.waitForSelector("#termSearch");

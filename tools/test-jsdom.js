@@ -160,6 +160,21 @@ try {
   assertText("#main", "答对了", "term guess correct answer");
   click('[data-action="exit-quiz"]');
 
+  // 看题背答案：直接给答案、标重点、自评推进
+  await nav('#tabbar [data-path="quiz"]');
+  assertText("#main", "看题背答案", "read mode entry");
+  click('[data-action="start-read"]');
+  let rs = api.getSession();
+  assert(rs && rs.mode === "read" && rs.ids.length === 8, "read session should cover fixture source items");
+  assertText("#main", "正确答案", "read mode shows correct answer");
+  assert($("#main .read-option.correct"), "read mode highlights correct option");
+  assertText("#main", "重点", "read mode labels key point");
+  click('[data-action="read-know"]');
+  rs = api.getSession();
+  assert.strictEqual(rs.index, 1, "read mode advances after knowing");
+  assert.strictEqual(api.getState().read.q1.stage, 1, "read stage stored");
+  click('[data-action="exit-quiz"]');
+
   // 首页章节入口：每章可直接开练
   await nav('#tabbar [data-path="home"]');
   await nav(".chapter-btn");
