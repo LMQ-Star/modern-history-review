@@ -1,0 +1,33 @@
+{
+  "name": "中国近现代史纲要 · 南华大学复习",
+  "short_name": "纲要刷题",
+  "description": "中国近现代史纲要复习刷题：三轮资料原题、教材基础过关、名词解释、错题本与模拟考。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4eedf",
+  "theme_color": "#7a1f2b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
