@@ -190,6 +190,7 @@ h1, h2, h3, .serif { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSu
 
 /* Quick grid */
 .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .quick {
   display: flex; align-items: center; gap: 10px; text-align: left;
   background: var(--card); border: 1px solid var(--line);
@@ -61339,7 +61340,7 @@ window.__DATA__ = {
     state.days[key].answered = (state.days[key].answered || 0) + 1;
     if (ok) state.days[key].correct = (state.days[key].correct || 0) + 1;
     if (ok) delete state.wrong[q.id];
-    else state.wrong[q.id] = { at: Date.now() };
+    else if (!q.ephemeral) state.wrong[q.id] = { at: Date.now() };
     if (roundNo) {
       const r = state.rounds[roundNo];
       r.done[q.id] = ok ? "correct" : "wrong";
@@ -61477,12 +61478,7 @@ window.__DATA__ = {
   function filterItems() {
     const f = ui.filter;
     return sourceItems().filter(function (q) {
-      if (f.type && q.type !== f.type) return false;
-      if (f.period && q.period !== f.period) return false;
-      if (f.chapter && q.chapter !== f.chapter) return false;
-      if (f.topic && q.topic !== f.topic) return false;
-      if (f.source && q.source !== f.source) return false;
-      return true;
+      return !f.type || q.type === f.type;
     });
   }
   function renderQuizRoute() {
@@ -61496,32 +61492,117 @@ window.__DATA__ = {
     all.forEach(function (q) { counts[q.type] = (counts[q.type] || 0) + 1; });
     const chapters = uniqueBy(all.map(function (q) { return q.chapter; }).filter(Boolean)).sort(function (a, b) { return chapterNo(a) - chapterNo(b); });
     const list = filterItems();
-    let h = '<div class="page">' + topbar("刷题", fmtNum(all.length) + " 道题");
-    h += '<div class="card"><div class="section-head" style="margin:0 0 8px"><h2>题型</h2></div><div class="chips">' +
-      '<button class="chip ' + (!f.type ? "active" : "") + '" type="button" data-action="filter-type" data-value="">全部</button>' +
-      TYPE_ORDER.filter(function (t) { return counts[t]; }).map(function (t) {
-        return '<button class="chip ' + (f.type === t ? "active" : "") + '" type="button" data-action="filter-type" data-value="' + t + '">' + TYPE_LABELS[t].replace("题", "") + ' ' + fmtNum(counts[t]) + '</button>';
-      }).join("") + '</div></div>';
-    h += '<div class="card"><div class="section-head" style="margin:0 0 8px"><h2>章节</h2></div><div class="chapter-grid">' +
-      '<button class="chapter-btn ' + (!f.chapter ? "active" : "") + '" type="button" data-action="filter-chapter" data-value=""><b>全部</b></button>' +
-      chapters.map(function (x) {
-        return '<button class="chapter-btn ' + (f.chapter === x ? "active" : "") + '" type="button" data-action="filter-chapter" data-value="' + escAttr(x) + '"><b>' + esc(shortChapter(x)) + '</b></button>';
-      }).join("") + '</div></div>';
-    h += '<div class="card start-card"><div class="start-line"><span>已选</span><b>' + fmtNum(list.length) + ' 道</b></div>' +
-      '<div class="start-line"><span>顺序</span><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-action="shuffle-toggle" ' + (ui.shuffle ? "checked" : "") + '> 随机打乱</label></div>' +
-      (list.length ? '<button class="btn primary block" type="button" data-action="start-practice">开始刷题</button>' : '') +
-      '</div>';
+    let h = '<div class="page">' + topbar("练习", fmtNum(all.length) + " 道学习通原题");
     if (!all.length) {
       h += '<div class="notice warn">还没有题库，请先导入学习资料。</div>';
+    } else {
+      h += '<div class="section-head"><h2>考前模式</h2></div>';
+      h += '<div class="mode-grid">' +
+        modeCard("考前 20 题", "错题优先 · 再补新题", "冲", "start-quick") +
+        modeCard("看释义猜名词", "4 选 1 · 10 题", "猜", "start-term-guess") +
+        '</div>';
+      h += '<div class="section-head"><h2>按章刷题</h2></div><div class="chapter-grid">';
+      chapters.forEach(function (ch) {
+        const n = all.filter(function (q) { return q.chapter === ch; }).length;
+        h += '<button class="chapter-btn" type="button" data-action="start-chapter" data-chapter="' + escAttr(ch) + '"><b>' + esc(shortChapter(ch)) + '</b><span>' + fmtNum(n) + ' 题</span></button>';
+      });
+      h += '</div>';
+      h += '<div class="section-head"><h2>按题型</h2></div>';
+      h += '<div class="chips">' +
+        '<button class="chip ' + (!f.type ? "active" : "") + '" type="button" data-action="filter-type" data-value="">全部</button>' +
+        TYPE_ORDER.filter(function (t) { return counts[t]; }).map(function (t) {
+          return '<button class="chip ' + (f.type === t ? "active" : "") + '" type="button" data-action="filter-type" data-value="' + t + '">' + TYPE_LABELS[t].replace("题", "") + ' ' + fmtNum(counts[t]) + '</button>';
+        }).join("") + '</div>';
+      h += '<div class="card start-card"><div class="start-line"><span>本次练习</span><b>' + fmtNum(list.length) + ' 道</b></div>' +
+        '<div class="start-line"><span>顺序</span><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-action="shuffle-toggle" ' + (ui.shuffle ? "checked" : "") + '> 随机打乱</label></div>' +
+        (list.length ? '<button class="btn primary block" type="button" data-action="start-practice">开始刷题</button>' : '') +
+        '</div>';
     }
     h += '</div>';
     return h;
   }
+  function modeCard(title, sub, ico, action) {
+    return '<button class="quick" type="button" data-action="' + action + '"><span class="q-ico">' + ico + '</span><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span></button>';
+  }
+  function startChapter(ch) {
+    const list = sourceItems().filter(function (q) { return q.chapter === ch; });
+    if (!list.length) { toast("这一章暂时没有资料原题"); return; }
+    SESSION = newSession(shuffled(list).map(function (q) { return q.id; }), "practice", shortChapter(ch), null);
+    go("quiz");
+  }
   function startPractice() {
     const list = filterItems();
     if (!list.length) { toast("当前筛选没有题目"); return; }
-    const title = ui.filter.chapter ? shortChapter(ui.filter.chapter) : (ui.filter.type ? TYPE_LABELS[ui.filter.type] : "刷题");
-    SESSION = newSession(list.map(function (q) { return q.id; }), "practice", title, null);
+    const title = ui.filter.type ? TYPE_LABELS[ui.filter.type] : "自由练习";
+    const ordered = ui.shuffle ? shuffled(list) : list;
+    SESSION = newSession(ordered.map(function (q) { return q.id; }), "practice", title, null);
+    go("quiz");
+  }
+  function startQuick() {
+    const src = sourceItems();
+    if (!src.length) { toast("还没有题库"); return; }
+    const wrong = shuffled(src.filter(function (q) { return !!state.wrong[q.id]; }));
+    const fresh = shuffled(src.filter(function (q) { return !state.progress[q.id] && !state.wrong[q.id]; }));
+    const rest = shuffled(src.filter(function (q) { return !!state.progress[q.id] && !state.wrong[q.id]; }));
+    const ids = wrong.concat(fresh, rest).slice(0, 20).map(function (q) { return q.id; });
+    SESSION = newSession(ids, "quick", "考前 20 题", null);
+    go("quiz");
+  }
+  function registerDynamicItems(list) {
+    list.forEach(function (q) {
+      if (!ITEM_BY_ID.has(q.id)) { DATA.items.push(q); ITEM_BY_ID.set(q.id, q); }
+    });
+  }
+  function termGuessPool() {
+    return DATA.terms.filter(function (t) {
+      return t.category === "formal" && t.id.indexOf("overview-") !== 0 && t.name.length >= 2 && t.definition.length >= 12;
+    });
+  }
+  function buildTermGuess() {
+    const pool = termGuessPool();
+    if (pool.length < 4) return [];
+    const picked = shuffled(pool).slice(0, 10);
+    return picked.map(function (term, idx) {
+      const same = shuffled(pool.filter(function (t) { return t.id !== term.id && t.chapter === term.chapter; }));
+      const other = shuffled(pool.filter(function (t) { return t.id !== term.id && t.chapter !== term.chapter; }));
+      const names = [term.name];
+      same.concat(other).forEach(function (t) {
+        if (names.length < 4 && names.indexOf(t.name) < 0) names.push(t.name);
+      });
+      const options = shuffled(names);
+      const ans = String.fromCharCode(65 + options.indexOf(term.name));
+      const chNo = chapterNo(term.chapter);
+      const overview = chNo >= 9 ? "overview-中国现代史（1949—至今）" : "overview-中国近代史（1840—1949）";
+      return {
+        id: "dyn-term-" + term.id + "-" + Date.now().toString(36) + "-" + idx,
+        type: "single",
+        chapter: term.chapter || "名词解释",
+        period: "",
+        topic: "看释义猜名词",
+        stem: "下面这条释义说的是哪个名词？\n\n" + term.definition,
+        options: options,
+        ans: ans,
+        explanation: "「" + term.name + "」：" + term.definition,
+        source: term.source || "自建名词解释",
+        origin: "人工拓展",
+        keywords: [overview],
+        keywordFallback: true,
+        accepted: [],
+        points: [],
+        material: "",
+        materialSource: "",
+        year: "",
+        importance: "",
+        ephemeral: true,
+        noAnnotate: true
+      };
+    });
+  }
+  function startTermGuess() {
+    const list = buildTermGuess();
+    if (!list.length) { toast("词条数量不足，暂时不能生成猜名词"); return; }
+    registerDynamicItems(list);
+    SESSION = newSession(list.map(function (q) { return q.id; }), "termguess", "看释义猜名词", null);
     go("quiz");
   }
   function newSession(ids, mode, title, round) {
@@ -61551,7 +61632,7 @@ window.__DATA__ = {
     h += '<div class="q-card">';
     h += '<div class="q-meta">' + typeBadge(q.type) + (q.period ? '<span class="qm">' + esc(q.period) + '</span>' : "") + (q.origin ? originBadge(q.origin) : "") + '</div>';
     if (q.material) h += '<div class="card2" style="margin-bottom:10px;font-size:13px;line-height:1.7">' + annotate(q.material) + (q.materialSource ? '<div class="tiny muted" style="margin-top:5px">材料出处：' + esc(q.materialSource) + '</div>' : "") + '</div>';
-    h += '<div class="q-stem serif">' + annotate(q.stem) + '</div>';
+    h += '<div class="q-stem serif">' + (q.noAnnotate ? esc(q.stem).replace(/\n/g, "<br>") : annotate(q.stem)) + '</div>';
     if (q.type === "multi") h += '<div class="q-hint">多选题：全部选对才正确；漏选、多选、错选都算错。</div>';
     if (q.type === "judge") h += '<div class="q-hint">判断正误，选“正确”或“错误”。</div>';
     if (q.type === "fill") h += '<div class="q-hint">填写关键词即可，忽略标点和空格；多个可接受答案用“ / ”分隔。</div>';
@@ -61567,7 +61648,7 @@ window.__DATA__ = {
         const isRight = isCorrect || judgeCorrect;
         const isWrong = answered && selected && !isRight;
         const cls = ["option", selected ? "selected" : "", isRight ? "correct" : "", isWrong ? "wrong" : "", answered ? "locked" : ""].filter(Boolean).join(" ");
-        let text = annotate(opt);
+        let text = q.noAnnotate ? esc(opt) : annotate(opt);
         if (isWrong) text = '<span class="opt-wrong">' + text + '</span>';
         h += '<button class="' + cls + '" type="button" data-action="opt" data-key="' + key + '" ' + (answered ? "disabled" : "") + '><span class="k">' + key + '</span><span class="txt">' + text + '</span></button>';
       });
@@ -61689,7 +61770,8 @@ window.__DATA__ = {
     h += '<div class="btn-row"><button class="btn primary" type="button" data-action="session-home">回到首页</button>' +
       (SESSION.mode === "round" ? '<button class="btn" type="button" data-action="session-rounds">三轮复习</button>' : '<button class="btn" type="button" data-action="session-again">再来一组</button>') + '</div>';
     if (wrongs.length) {
-      h += '<div class="section-head"><h2>本次错题</h2><span class="tiny muted">已自动收入错题本</span></div><div class="wrong-list">';
+      const wrongLabel = SESSION.mode === "termguess" ? "本轮待巩固" : "已自动收入错题本";
+      h += '<div class="section-head"><h2>本次错题</h2><span class="tiny muted">' + wrongLabel + '</span></div><div class="wrong-list">';
       wrongs.forEach(function (x) {
         h += '<div class="wrong-item"><div class="wi-stem">' + annotate(x.q.stem) + '</div><div class="wi-ans">答案：' + esc(correctAnswerText(x.q)) + '</div><div class="wi-why">' + annotate(x.q.explanation || "（暂无解析）") + '</div>' + keywordHTML(x.q) + '</div>';
       });
@@ -61699,6 +61781,8 @@ window.__DATA__ = {
     return h;
   }
   function sessionAgain() {
+    if (SESSION.mode === "quick") { startQuick(); return; }
+    if (SESSION.mode === "termguess") { startTermGuess(); return; }
     const ids = SESSION.ids.slice();
     SESSION = newSession(ids, SESSION.mode, SESSION.title, SESSION.round);
     render();
@@ -62414,12 +62498,12 @@ window.__DATA__ = {
         save(true); applyTheme(); render(); break;
       case "filter-type": ui.filter.type = actEl.getAttribute("data-value") || ""; render(); break;
       case "filter-chapter": ui.filter.chapter = actEl.getAttribute("data-value") || ""; render(); break;
-      case "start-chapter":
-        ui.filter = { type: "", period: "", chapter: actEl.getAttribute("data-chapter") || "", topic: "", source: "" };
-        startPractice(); break;
+      case "start-chapter": startChapter(actEl.getAttribute("data-chapter") || ""); break;
       case "filter-period": ui.filter.period = actEl.getAttribute("data-value") || ""; render(); break;
       case "filter-reset": ui.filter = { type: "", period: "", chapter: "", topic: "", source: "" }; render(); break;
       case "start-practice": startPractice(); break;
+      case "start-quick": startQuick(); break;
+      case "start-term-guess": startTermGuess(); break;
       case "opt": {
         if (!SESSION) break;
         const q = currentItem();

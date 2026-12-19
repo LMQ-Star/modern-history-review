@@ -177,6 +177,7 @@ h1, h2, h3, .serif { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSu
 
 /* Quick grid */
 .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .quick {
   display: flex; align-items: center; gap: 10px; text-align: left;
   background: var(--card); border: 1px solid var(--line);

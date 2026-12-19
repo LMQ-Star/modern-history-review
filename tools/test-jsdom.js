@@ -138,6 +138,28 @@ try {
   click("#termSheetClose");
   assert.strictEqual($("#termSheet").hidden, true, "term sheet closes");
 
+  // 两种轻量新模式：考前 20 题（错题优先）与看释义猜名词
+  await nav('[data-action="session-home"]');
+  await nav('#tabbar [data-path="quiz"]');
+  assertText("#main", "考前 20 题", "quick mode card");
+  assertText("#main", "看释义猜名词", "term guess card");
+  click('[data-action="start-quick"]');
+  let qs = api.getSession();
+  assert(qs && qs.mode === "quick" && qs.ids.length === 8, "quick session should cover fixture source items");
+  assert.strictEqual(qs.ids[0], "q2", "quick mode should put wrong questions first");
+  click('[data-action="exit-quiz"]');
+  await nav('#tabbar [data-path="quiz"]');
+  click('[data-action="start-term-guess"]');
+  const gs = api.getSession();
+  assert(gs && gs.mode === "termguess" && gs.ids.length === 6, "term guess should build one item per formal fixture term");
+  assert.strictEqual(document.querySelectorAll("#main .option").length, 4, "term guess has four options");
+  assert.strictEqual(document.querySelectorAll('#main .option [data-action="term"]').length, 0, "term guess options must not leak keyword links");
+  const gq = api.getData().items.find((x) => x.id === gs.ids[0]);
+  click('.option[data-key="' + gq.ans + '"]');
+  click('[data-action="submit"]');
+  assertText("#main", "答对了", "term guess correct answer");
+  click('[data-action="exit-quiz"]');
+
   // 首页章节入口：每章可直接开练
   await nav('#tabbar [data-path="home"]');
   await nav(".chapter-btn");
