@@ -44,7 +44,7 @@ function webkitExe() {
     if (!("serviceWorker" in navigator)) return "unsupported";
     const reg = await Promise.race([
       navigator.serviceWorker.ready,
-      new Promise((resolve) => setTimeout(() => resolve(null), 8000))
+      new Promise((resolve) => setTimeout(() => resolve(null), 45000))
     ]);
     return reg && reg.active ? "active" : "not-active";
   });
