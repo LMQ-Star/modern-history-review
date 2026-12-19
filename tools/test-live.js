@@ -1,0 +1,76 @@
+/* 线上部署冒烟测试：真实 GitHub Pages 站点，不注入夹具。 */
+const fs = require("fs");
+const path = require("path");
+const assert = require("assert");
+const { webkit } = require("playwright-core");
+
+const LIVE = process.argv[2] || "https://lmq-star.github.io/modern-history-review/";
+const OUT = path.join(path.resolve(__dirname, ".."), "test-results");
+
+function webkitExe() {
+  if (process.env.WEBKIT_EXE && fs.existsSync(process.env.WEBKIT_EXE)) return process.env.WEBKIT_EXE;
+  const base = path.join(process.env.LOCALAPPDATA || "", "ms-playwright");
+  if (!fs.existsSync(base)) return undefined;
+  for (const d of fs.readdirSync(base).filter((n) => n.startsWith("webkit-")).sort().reverse()) {
+    const p = path.join(base, d, "Playwright.exe");
+    if (fs.existsSync(p)) return p;
+  }
+  return undefined;
+}
+
+(async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await webkit.launch({ headless: true, executablePath: webkitExe() });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "zh-CN"
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
+
+  const resp = await page.goto(LIVE, { waitUntil: "networkidle", timeout: 60000 });
+  assert(resp && resp.status() === 200, "live HTTP status");
+  await page.waitForSelector("#main .page");
+  const text = await page.locator("#main").innerText();
+  assert(text.includes("南华大学 · 大一 · 药学系"), "live profile");
+  assert(text.includes("目标分"), "live target");
+  assert(text.includes("南华资料检索"), "live report section");
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert(overflow <= 1, "live mobile overflow: " + overflow);
+
+  const sw = await page.evaluate(async () => {
+    if (!("serviceWorker" in navigator)) return "unsupported";
+    const reg = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((resolve) => setTimeout(() => resolve(null), 8000))
+    ]);
+    return reg && reg.active ? "active" : "not-active";
+  });
+  assert.strictEqual(sw, "active", "live service worker");
+
+  await page.screenshot({ path: path.join(OUT, "live-mobile-webkit.png"), fullPage: true });
+  await context.close();
+
+  const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "zh-CN" });
+  const dpage = await desktop.newPage();
+  const derrors = [];
+  dpage.on("pageerror", (e) => derrors.push(String(e)));
+  await dpage.goto(LIVE, { waitUntil: "networkidle", timeout: 60000 });
+  await dpage.waitForSelector("#main .page");
+  const dtext = await dpage.locator("#main").innerText();
+  assert(dtext.includes("南华大学 · 大一 · 药学系"), "live desktop profile");
+  const doverflow = await dpage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert(doverflow <= 1, "live desktop overflow: " + doverflow);
+  await dpage.screenshot({ path: path.join(OUT, "live-desktop-webkit.png"), fullPage: true });
+  await desktop.close();
+
+  assert.strictEqual(errors.length, 0, "live page errors: " + errors.join("\n"));
+  assert.strictEqual(derrors.length, 0, "live desktop errors: " + derrors.join("\n"));
+  await browser.close();
+  console.log("Live smoke passed: " + LIVE + " | sw=" + sw);
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

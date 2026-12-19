@@ -8,6 +8,7 @@
     "check": "node tools/check-data.js",
     "test": "node tools/test-jsdom.js",
     "test:e2e": "node tools/test-playwright.js",
+    "test:live": "node tools/test-live.js",
     "verify": "node --check app.js && node --check data.js && npm run check && npm test"
   },
   "devDependencies": {

@@ -5,6 +5,7 @@
 
 - 线上地址：https://lmq-star.github.io/modern-history-review/
 - 仓库：https://github.com/LMQ-Star/modern-history-review
+- 扫码打开：![手机扫码打开](qr-code.png)
 - 当前版本：`0.1.0`（骨架版，等待确认考试范围与资料）
 - 本地数据 key：`modern_history_review_v1`（与解剖学项目无关）
 
@@ -53,7 +54,9 @@ modern-history-review/
 │  ├─ check-data.js        # 数据/来源标签/关键词检查
 │  ├─ build-standalone.js  # 生成单文件版
 │  ├─ test-jsdom.js        # 功能测试
-│  └─ test-playwright.js   # WebKit/Chromium E2E 测试
+│  ├─ test-playwright.js   # WebKit 手机 + 桌面 E2E 测试
+│  └─ test-live.js         # 线上 Pages 冒烟测试
+├─ qr-code.png / qr-code.svg
 ├─ README.md
 ├─ HOW_TO_UPDATE.md
 ├─ 使用说明.md
@@ -72,7 +75,8 @@ python -m http.server 8080
 npm install
 npm run verify      # 语法 + 数据 + jsdom 功能测试
 npm run build       # 生成 standalone.html
-npm run test:e2e    # Playwright 浏览器测试（需先装浏览器）
+npm run test:e2e    # Playwright WebKit 手机 + 桌面测试
+npm run test:live   # 线上 GitHub Pages 冒烟测试
 ```
 
 ## 数据格式（data.js）
@@ -144,7 +148,9 @@ GitHub Pages 从 `main` 分支根目录发布。把改动推到 `main` 后，Act
 - `node --check app.js` / `data.js`：通过
 - `node tools/check-data.js`：通过（空题库骨架，会有缺口提示）
 - `node tools/test-jsdom.js`：通过（8 道夹具题、7 个词条，覆盖刷题/三轮/教材/词条/模拟考/持久化）
-- Playwright 浏览器测试：见 `tools/test-playwright.js`，部署前运行
+- Playwright WebKit 手机（390×844）+ 桌面（1280×900）：通过；覆盖即时判分、刷新持久化、词条搜索、来源页、Service Worker、横向溢出
+- 线上冒烟 `node tools/test-live.js`：通过（GitHub Pages，200，Service Worker active）
+- 空题库状态：0 道题、0 个词条、0 条教材知识点；仅用于骨架与交互验证，**不是正式题库**
 
 ## 下一步
 
