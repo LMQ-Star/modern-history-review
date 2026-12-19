@@ -75,6 +75,8 @@ try {
   let s = api.getSession();
   assert(s && s.ids.length === 8, "practice session should include all fixture items");
   assert.strictEqual(s.ids[0], "q1", "default order starts q1");
+  assert($("#sessionClock"), "quiz clock visible");
+  assert(/^\d{2}:\d{2}$/.test($("#sessionClock").textContent), "quiz clock format");
   click('.option[data-key="A"]');
   click('[data-action="submit"]');
   assertText("#main", "答对了", "q1 feedback");
@@ -123,7 +125,8 @@ try {
   click('[data-action="submit"]');
   click('[data-action="self"][data-ok="1"]');
   click('[data-action="next"]');
-  assertText("#main", "本次练习完成", "quiz result");
+  assertText("#main", "正确率", "quiz result");
+  assertText("#main", "用时", "quiz result duration");
   const st1 = api.getState();
   assert.strictEqual(st1.stats.answered, 8, "all 8 answered");
   assert.strictEqual(st1.stats.correct, 7, "7 correct");
@@ -166,6 +169,7 @@ try {
   click('[data-action="start-read"]');
   let rs = api.getSession();
   assert(rs && rs.mode === "read" && rs.ids.length === 8, "read session should cover fixture source items");
+  assert($("#sessionClock"), "read clock visible");
   assertText("#main", "正确答案", "read mode shows correct answer");
   assert($("#main .read-option.correct"), "read mode highlights correct option");
   assertText("#main", "重点", "read mode labels key point");
@@ -173,14 +177,17 @@ try {
   rs = api.getSession();
   assert.strictEqual(rs.index, 1, "read mode advances after knowing");
   assert.strictEqual(api.getState().read.q1.stage, 1, "read stage stored");
-  click('[data-action="exit-quiz"]');
+  for (let i = 0; i < 7; i++) click('[data-action="read-know"]');
+  assertText("#main", "记住率", "read result");
+  assertText("#main", "用时", "read result duration");
+  click('[data-action="session-home"]');
 
   // 首页章节入口：每章可直接开练
   await nav('#tabbar [data-path="home"]');
   await nav(".chapter-btn");
   s = api.getSession();
   assert(s && s.mode === "practice" && s.ids.length === 2, "chapter session should contain the 2 source items of chapter 1");
-  assertText("#main", "第一章", "quiz chapter title");
+  assertText("#main", "第1章", "quiz chapter title");
   await nav('[data-action="exit-quiz"]');
 
   // 教材基础过关：只勾选自己学过的 + 自定义知识点

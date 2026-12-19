@@ -76,6 +76,11 @@ const server = http.createServer((req, res) => {
   // 刷题：单选即时判分 + 本地持久化 + 刷新后仍在
   await page.click('#tabbar [data-path="quiz"]');
   await page.click('[data-action="start-practice"]');
+  assert(await page.locator("#sessionClock").isVisible(), "quiz clock visible");
+  await page.waitForTimeout(1500);
+  const clockNow = await page.locator("#sessionClock").innerText();
+  assert(clockNow !== "00:00", "quiz clock advances, got " + clockNow);
+  await page.screenshot({ path: path.join(OUT, "mobile-quiz-webkit.png"), fullPage: true });
   await page.click('.option[data-key="A"]');
   await page.click('[data-action="submit"]');
   assert((await page.locator("#main").innerText()).includes("答对了"), "instant feedback");
@@ -84,7 +89,6 @@ const server = http.createServer((req, res) => {
   assert(persisted >= 1, "stats persisted after reload");
   await page.addScriptTag({ content: fixture });
   await page.evaluate(() => window.__MH_TEST__.setState({ customData: window.__FIXTURE__ }));
-  await page.screenshot({ path: path.join(OUT, "mobile-quiz-webkit.png"), fullPage: true });
 
   // 看题背答案：大答案卡片与重点标注
   await page.click('#tabbar [data-path="quiz"]');

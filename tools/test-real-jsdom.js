@@ -93,6 +93,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
     await nav('[data-action="start-practice"]');
     let s = api.getSession();
     assert(s && s.ids.length === 20, "practice session should start a 20-item batch");
+    assert($("#sessionClock"), "quiz clock visible");
     click('.option[data-key="A"]');
     await nav('[data-action="submit"]');
     assert(text("#main").includes("答对了"), "instant feedback");

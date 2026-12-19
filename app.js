@@ -112,12 +112,13 @@
   /* ---------------- 数据规范化 ---------------- */
   function normalizeItem(q, i) {
     const type = TYPE_ORDER.indexOf(q.type) >= 0 ? q.type : "single";
+    const chapter = canonChapter(q.chapter || "未分类");
     const item = {
       id: str(q.id || ("item-" + (i + 1))),
       type: type,
-      chapter: str(q.chapter || "未分类"),
+      chapter: chapter,
       period: str(q.period || q.topic || ""),
-      topic: str(q.topic || q.chapter || "未分类"),
+      topic: str(q.topic || chapter || "未分类"),
       stem: str(q.stem || q.title || ""),
       options: arr(q.options).map(str),
       ans: str(q.ans !== undefined ? q.ans : (q.answer !== undefined ? q.answer : "")),
@@ -145,7 +146,7 @@
       definition: str(t.definition || t.body || t.explanation || ""),
       category: cat,
       source: str(t.source || ""),
-      chapter: str(t.chapter || "未分类"),
+      chapter: canonChapter(t.chapter || "未分类"),
       note: str(t.note || "")
     };
   }
@@ -153,7 +154,7 @@
     return {
       id: str(n.id || ("note-" + (i + 1))),
       title: str(n.title || n.name || ""),
-      chapter: str(n.chapter || "未分类"),
+      chapter: canonChapter(n.chapter || "未分类"),
       body: str(n.body || n.text || ""),
       source: str(n.source || ""),
       kind: str(n.kind || "textbook"),
@@ -187,7 +188,7 @@
       terms: arr(r.terms).map(normalizeTerm).filter(function (t) { return t.id && t.name; }),
       notes: arr(r.notes).map(normalizeNote).filter(function (n) { return n.id && (n.title || n.body); }),
       timeline: arr(r.timeline).map(function (t, i) {
-        return { id: str(t.id || ("tl-" + i)), year: str(t.year || ""), title: str(t.title || ""), text: str(t.text || ""), chapter: str(t.chapter || ""), source: str(t.source || "") };
+        return { id: str(t.id || ("tl-" + i)), year: str(t.year || ""), title: str(t.title || ""), text: str(t.text || ""), chapter: canonChapter(t.chapter || ""), source: str(t.source || "") };
       }).filter(function (t) { return t.title; }),
       comparisons: arr(r.comparisons).map(function (c, i) {
         return {
@@ -501,6 +502,11 @@
     const m = s.match(/^第\s*(\d+)\s*章/);
     return m ? "第" + m[1] + "章" : s;
   }
+  function canonChapter(name) {
+    const s = String(name || "");
+    const n = chapterNo(s);
+    return n > 0 && n < 999 ? "第" + n + "章" : s;
+  }
 
   /* ---------------- 词条和标注 ---------------- */
   function findTerm(token) {
@@ -786,7 +792,7 @@
     h += '<section class="hero">' +
       '<h1 class="profile-title">' + esc(DATA.meta.profileText || "沛沛专属") + '</h1>' +
       '<div class="hero-metrics">' +
-      '<div class="hero-metric"><b>' + target + '<small style="font-size:11px">/100</small></b><span>目标</span></div>' +
+      '<div class="hero-metric"><b>' + target + '</b><span>目标</span></div>' +
       '<div class="hero-metric"><b>' + (cnt === null ? "—" : (cnt < 0 ? "已结束" : cnt + "天")) + '</b><span>距考试</span></div>' +
       '<div class="hero-metric"><b>' + st.accuracy + '<small style="font-size:11px">%</small></b><span>正确率</span></div>' +
       '</div>' +
@@ -1017,15 +1023,37 @@
   function newSession(ids, mode, title, round) {
     return {
       ids: ids.slice(), index: 0, mode: mode, title: title, round: round || null,
-      answers: {}, draft: { selected: [], value: "" }, revealed: false, startedAt: Date.now(),
+      answers: {}, draft: { selected: [], value: "" }, revealed: false, startedAt: Date.now(), endedAt: 0,
       correct: 0, total: 0, done: false, skipped: 0
     };
+  }
+  function sessionSeconds() {
+    if (!SESSION) return 0;
+    const end = SESSION.endedAt || Date.now();
+    return Math.max(0, Math.floor((end - SESSION.startedAt) / 1000));
+  }
+  function finishSession() {
+    if (!SESSION) return;
+    if (!SESSION.done) {
+      SESSION.done = true;
+      SESSION.endedAt = Date.now();
+    }
+  }
+  function quizStatusHTML(total) {
+    return '<span class="timer quiz-status"><span>' + (SESSION.index + 1) + ' / ' + total +
+      '</span><span class="clock" id="sessionClock">' + fmtClock(sessionSeconds()) + '</span></span>';
+  }
+  function sessionTick() {
+    const el = document.getElementById("sessionClock");
+    if (!el || !SESSION) return;
+    const text = fmtClock(sessionSeconds());
+    if (el.textContent !== text) el.textContent = text;
   }
   function renderReadQuiz() {
     if (!SESSION) return renderPracticeMenu();
     if (SESSION.done) return renderReadResult();
     const q = currentItem();
-    if (!q) { SESSION.done = true; return renderReadResult(); }
+    if (!q) { finishSession(); return renderReadResult(); }
     const total = SESSION.ids.length;
     const hot = hotTermsFor(q);
     const keyText = str(q.topic || q.chapter || "");
@@ -1033,7 +1061,7 @@
     const showType = !prevQ || prevQ.type !== q.type;
     const focusText = hot.slice(0, 3).map(function (x) { return x.term.name; }).join("、") || keyText;
     let h = '<div class="quiz-wrap read-wrap clean-quiz">';
-    h += '<div class="quiz-top"><button class="back" type="button" data-action="exit-quiz" aria-label="退出本次练习">‹</button><div class="meta"><b>看题背答案</b></div><span class="timer">' + (SESSION.index + 1) + ' / ' + total + '</span></div>';
+    h += '<div class="quiz-top"><button class="back" type="button" data-action="exit-quiz" aria-label="退出本次练习">‹</button><div class="meta"><b>看题背答案</b></div>' + quizStatusHTML(total) + '</div>';
     h += '<div class="quiz-progress"><i style="width:' + pct(SESSION.index, total) + '%"></i></div>';
     h += '<div class="q-card read-card">';
     if (showType) h += '<div class="q-meta">' + typeBadge(q.type) + '</div>';
@@ -1073,7 +1101,10 @@
     const known = Number(SESSION.readKnown) || 0;
     const again = Number(SESSION.readAgain) || 0;
     let h = '<div class="page">' + topbar("本组完成");
-    h += '<div class="result-hero"><div class="big">' + pct(known, total) + '<small>%</small></div><p>这一组过完了 · 记住 ' + known + ' / ' + total + '</p></div>';
+    h += '<div class="result-hero"><div class="big">' + pct(known, total) + '<small>%</small></div><p>记住率</p>' +
+      '<div class="result-grid three"><div class="result-cell"><b>' + fmtClock(sessionSeconds()) + '</b><span>用时</span></div>' +
+      '<div class="result-cell"><b>' + known + '</b><span>记住</span></div>' +
+      '<div class="result-cell"><b>' + again + '</b><span>再看</span></div></div></div>';
     h += '<div class="btn-row"><button class="btn primary" type="button" data-action="start-read">下一组 ' + BATCH_SIZE + ' 题</button><button class="btn" type="button" data-action="session-home">回到首页</button></div>';
     h += '</div>';
     return h;
@@ -1097,7 +1128,7 @@
     const showType = !prevQ || prevQ.type !== q.type;
     const marked = answered || SESSION.revealed;
     let h = '<div class="quiz-wrap clean-quiz">';
-    h += '<div class="quiz-top"><button class="back" type="button" data-action="exit-quiz" aria-label="退出本次练习">‹</button><div class="meta"><b>' + esc(modeText) + '</b></div><span class="timer">' + (SESSION.index + 1) + ' / ' + total + '</span></div>';
+    h += '<div class="quiz-top"><button class="back" type="button" data-action="exit-quiz" aria-label="退出本次练习">‹</button><div class="meta"><b>' + esc(modeText) + '</b></div>' + quizStatusHTML(total) + '</div>';
     h += '<div class="quiz-progress"><i style="width:' + pct(SESSION.index + (marked ? 1 : 0), total) + '%"></i></div>';
     h += '<div class="q-card">';
     if (showType) h += '<div class="q-meta">' + typeBadge(q.type) + '</div>';
@@ -1201,7 +1232,7 @@
   function advance() {
     if (!SESSION) return;
     if (SESSION.index >= SESSION.ids.length - 1) {
-      SESSION.done = true;
+      finishSession();
       render();
       return;
     }
@@ -1224,7 +1255,11 @@
       if (q && a && a.ok === false) wrongs.push({ q: q, a: a });
     });
     let h = '<div class="page">';
-    h += '<div class="result-hero"><div class="big">' + acc + '<small>%</small></div><p>' + (SESSION.mode === "round" ? "第 " + SESSION.round + " 轮已走完" : "本次练习完成") + ' · 答对 ' + SESSION.correct + ' / ' + total + (SESSION.skipped ? ' · 跳过 ' + SESSION.skipped : '') + '</p><div class="result-grid"><div class="result-cell"><b>' + SESSION.correct + '</b><span>答对</span></div><div class="result-cell"><b>' + Math.max(0, total - SESSION.correct) + '</b><span>答错</span></div><div class="result-cell"><b>' + SESSION.skipped + '</b><span>跳过</span></div></div></div>';
+    h += '<div class="result-hero"><div class="big">' + acc + '<small>%</small></div><p>' + (SESSION.mode === "round" ? "第 " + SESSION.round + " 轮已走完" : "正确率") + '</p>' +
+      '<div class="result-grid"><div class="result-cell"><b>' + fmtClock(sessionSeconds()) + '</b><span>用时</span></div>' +
+      '<div class="result-cell"><b>' + SESSION.correct + '</b><span>答对</span></div>' +
+      '<div class="result-cell"><b>' + Math.max(0, total - SESSION.correct) + '</b><span>答错</span></div>' +
+      '<div class="result-cell"><b>' + SESSION.skipped + '</b><span>跳过</span></div></div></div>';
     if (SESSION.mode === "round") {
       const src = sourceItems();
       const done = src.filter(function (q) { return !!state.rounds[SESSION.round].done[q.id]; }).length;
@@ -1745,6 +1780,7 @@
     save(true); render();
   }
   function timerTick() {
+    sessionTick();
     const t = state.timer;
     if (!t || !t.running) return;
     const rem = Math.max(0, Math.ceil((t.endsAt - Date.now()) / 1000));

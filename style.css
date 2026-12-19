@@ -258,6 +258,8 @@ h1, h2, h3, .serif { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSu
 .quiz-top .meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quiz-top .meta span { display: block; font-size: 11px; color: var(--muted); }
 .quiz-top .timer { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 5px 9px; white-space: nowrap; }
+.quiz-status { display: inline-flex; align-items: center; gap: 8px; }
+.quiz-status .clock { color: var(--ink); font-weight: 700; }
 .quiz-progress { height: 7px; background: var(--card2); border-radius: 99px; overflow: hidden; }
 .quiz-progress > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 99px; transition: width .22s ease; }
 .q-card { background: var(--card); border: 1px solid var(--line); border-radius: 19px; padding: 17px 16px; box-shadow: var(--shadow); }
@@ -333,10 +335,11 @@ h1, h2, h3, .serif { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSu
 .result-hero .big { font-size: 45px; font-weight: 750; line-height: 1.05; letter-spacing: -1px; font-family: "Georgia", "Songti SC", serif; }
 .result-hero .big small { font-size: 15px; font-weight: 500; opacity: .8; }
 .result-hero p { font-size: 12.5px; color: rgba(255, 244, 228, .82); margin-top: 6px; }
-.result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 12px; }
+.result-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 12px; }
+.result-grid.three { grid-template-columns: repeat(3, 1fr); }
 .result-cell { background: rgba(255, 255, 255, .12); border-radius: 12px; padding: 9px 6px; }
 .result-cell b { display: block; font-size: 18px; }
-.result-cell span { font-size: 10px; opacity: .78; }
+.result-cell span { font-size: 12px; opacity: .82; }
 .wrong-list { display: flex; flex-direction: column; gap: 9px; }
 .wrong-item { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card2); }
 .wrong-item .wi-stem { font-size: 13.5px; font-weight: 650; line-height: 1.45; }

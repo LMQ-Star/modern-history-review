@@ -46,7 +46,7 @@ function webkitExe() {
   assert.strictEqual(liveData.items, 2020, "live item count");
   assert.strictEqual(liveData.terms, 513, "live term count");
   assert.strictEqual(liveData.notes, 54, "live note count");
-  assert.strictEqual(liveData.version, "1.0.1", "live data version");
+  assert.strictEqual(liveData.version, "1.0.2", "live data version");
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(overflow <= 1, "live mobile overflow: " + overflow);

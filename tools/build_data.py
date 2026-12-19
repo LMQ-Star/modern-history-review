@@ -1025,7 +1025,7 @@ def main():
         "examDate": "2026-12-28",
         "dailyQuestions": 20,
         "dailyMinutes": 30,
-        "version": "1.0.1",
+        "version": "1.0.2",
         "dataStatus": "ready",
         "dataStatusText": "已导入学习通课程作业原题（用户提供）与自建词条/笔记；不是南华大学官方期末真题，题型分值仍以任课老师通知为准。",
         "reportPath": "sources/nanhua/检索报告.md",
