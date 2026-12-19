@@ -1,5 +1,17 @@
 # 如何更新纲要刷题
 
+## 当前版本怎么来的
+
+`data.js` 由 `tools/build_data.py` 生成，不要直接大段手改。词条源文件是 `tools/formal_terms*.tsv`，学习通题目的私有原始 JSON 在 `sources/xuexitong/private/items-raw.json`（不入库）。改词条或题目后重新运行：
+
+```powershell
+python tools/build_data.py
+npm run verify
+npm run build
+```
+
+`build_data.py` 依赖本机 `private/items-raw.json`；公开仓库只包含生成后的 `data.js`。
+
 ## 日常改内容（推荐）
 
 1. 打开线上站点，进入「我的 → 数据备份」，先点「导出备份」，保存一份 JSON。
@@ -44,7 +56,7 @@ git push origin main
 改了静态文件后，修改 `sw.js` 的：
 
 ```js
-const CACHE = "mhr-v0.1.0";
+const CACHE = "mhr-v1.0.0";
 ```
 
 把版本号加一，例如 `mhr-v0.1.1`，避免手机一直用旧缓存。

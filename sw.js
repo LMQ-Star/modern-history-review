@@ -1,5 +1,5 @@
 /* 纲要刷题 Service Worker：在线优先，离线回退本地缓存。 */
-const CACHE = "mhr-v0.1.0";
+const CACHE = "mhr-v1.0.0";
 const ASSETS = [
   "./",
   "./index.html",

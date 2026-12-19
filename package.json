@@ -1,15 +1,16 @@
 {
   "name": "modern-history-review",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "中国近现代史纲要 / 中国近代史复习刷题 PWA（南华大学 · 大一 · 药学系）",
   "scripts": {
     "build": "node tools/build-standalone.js",
     "check": "node tools/check-data.js",
     "test": "node tools/test-jsdom.js",
+    "test:real": "node tools/test-real-jsdom.js",
     "test:e2e": "node tools/test-playwright.js",
     "test:live": "node tools/test-live.js",
-    "verify": "node --check app.js && node --check data.js && npm run check && npm test"
+    "verify": "node --check app.js && node --check data.js && npm run check && npm test && npm run test:real"
   },
   "devDependencies": {
     "jsdom": "^26.0.0",

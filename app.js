@@ -447,7 +447,7 @@
     }
     arr(q.keywords).forEach(function (token) {
       const t = findTerm(token);
-      if (t) add(t, false);
+      if (t) add(t, !!(q.keywordFallback && t.id.indexOf("overview-") === 0));
       else {
         const v = virtualTerm("kw:" + token, token, q, false);
         add(v, false);
@@ -1895,6 +1895,7 @@
     getState: function () { return JSON.parse(JSON.stringify(state)); },
     getData: function () { return DATA; },
     getSession: function () { return SESSION ? JSON.parse(JSON.stringify({ ids: SESSION.ids, index: SESSION.index, mode: SESSION.mode, round: SESSION.round, done: SESSION.done, total: SESSION.total, correct: SESSION.correct })) : null; },
+    getKeywords: function (id) { const q = DATA.items.find(function (x) { return x.id === id; }); return q ? termsForQuestion(q).map(function (x) { return { id: x.term.id, name: x.term.name, fallback: x.fallback, category: x.term.category }; }) : []; },
     getMSession: function () { return MSESSION ? JSON.parse(JSON.stringify({ phase: MSESSION.phase, result: MSESSION.result })) : null; },
     rebuild: function () { rebuildData(); render(); },
     setState: function (s) { state = loadStateFromObject(s); rebuildData(); save(true); render(); }

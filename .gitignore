@@ -10,5 +10,7 @@ test-results/
 backup/
 exports/
 private/
+__pycache__/
+*.pyc
 .DS_Store
 Thumbs.db
