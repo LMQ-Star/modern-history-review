@@ -37,6 +37,15 @@ function webkitExe() {
   assert(text.includes("目标分"), "live target");
   assert(text.includes("南华资料检索"), "live report section");
 
+  const liveData = await page.evaluate(() => {
+    const D = window.__MH_TEST__.getData();
+    return { items: D.items.length, terms: D.terms.length, notes: D.notes.length, version: D.meta.version };
+  });
+  assert.strictEqual(liveData.items, 2020, "live item count");
+  assert.strictEqual(liveData.terms, 513, "live term count");
+  assert.strictEqual(liveData.notes, 54, "live note count");
+  assert.strictEqual(liveData.version, "1.0.0", "live data version");
+
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(overflow <= 1, "live mobile overflow: " + overflow);
 
