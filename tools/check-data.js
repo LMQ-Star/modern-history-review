@@ -24,7 +24,7 @@ function array(v) { return Array.isArray(v) ? v : []; }
 if (!D || typeof D !== "object") fail("data.js 没有生成 window.__DATA__");
 if (D) {
   const m = D.meta || {};
-  if (m.profileText !== "南华大学 · 大一 · 药学系") fail("首页身份文字必须且只能是“南华大学 · 大一 · 药学系”");
+  if (m.profileText !== "南华大学 · 沛沛专属") fail("首页身份文字必须且只能是“南华大学 · 沛沛专属”");
   if (!nonempty(m.title) || !nonempty(m.brand)) fail("meta.title/brand 不能为空");
   if (!nonempty(m.scope) || !nonempty(m.textbook)) fail("meta.scope/textbook 需要写明待确认状态");
   if (!(Number(m.target) >= 0 && Number(m.target) <= 100)) fail("meta.target 应在 0—100");

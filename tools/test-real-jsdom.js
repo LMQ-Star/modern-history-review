@@ -82,16 +82,17 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
     assert(data.items.every((q) => q.explanation && q.explanation.trim()), "empty explanation");
 
     // home page
-    assert(text("#main").includes("南华大学 · 大一 · 药学系"), "home profile");
-    assert(text("#main").includes("目标分"), "home target");
-    assert(text("#main").includes("三轮资料原题"), "home rounds");
+    assert(text("#main").includes("南华大学 · 沛沛专属"), "home profile");
+    assert(text("#main").includes("目标"), "home target");
+    assert(text("#main").includes("按章刷题"), "home chapter section");
+    assert(document.querySelectorAll(".chapter-btn").length === 9, "home should show all 9 chapters");
     assert(!document.body.innerHTML.includes("身份证"), "no personal id in UI");
 
     // practice: first item is single choice, answer A
     await nav('#tabbar [data-path="quiz"]');
     await nav('[data-action="start-practice"]');
     let s = api.getSession();
-    assert(s && s.ids.length === 2020, "practice session should contain all 2020 items");
+    assert(s && s.ids.length === 1407, "practice session should contain the 1407 source items");
     click('.option[data-key="A"]');
     await nav('[data-action="submit"]');
     assert(text("#main").includes("答对了"), "instant feedback");
@@ -99,13 +100,12 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
     assert(after.stats.answered >= 1, "answered persisted in state");
     assert(window.localStorage.getItem("modern_history_review_v1"), "localStorage written");
 
-    // rounds page
+    // chapter entry from home
     await nav('#tabbar [data-path="home"]');
-    await nav('[data-action="nav"][data-path="rounds"]');
-    const roundText = text("#main");
-    assert(roundText.includes("三轮资料原题"), "rounds title");
-    assert(roundText.includes("1407"), "rounds should show 1407 source items");
-    assert(document.querySelectorAll('[data-action="start-round"]').length === 3, "three round buttons");
+    await nav(".chapter-btn");
+    s = api.getSession();
+    assert(s && s.mode === "practice", "chapter entry starts practice");
+    await nav('[data-action="exit-quiz"]');
 
     // notes page
     await nav('#tabbar [data-path="notes"]');

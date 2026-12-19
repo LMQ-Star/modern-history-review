@@ -57,10 +57,9 @@ try {
   api.setState({ settings: { target: 70, examDate: "2026-01-10", dailyQuestions: 2 }, customData: fixture });
 
   // 首页
-  assertText("#main", "南华大学 · 大一 · 药学系", "home profile");
-  assertText("#main", "目标分", "home target");
-  assertText("#main", "三轮资料原题", "home rounds");
-  assert($("#main .hl-term, #main .term-chip"), "home should show clickable terms");
+  assertText("#main", "南华大学 · 沛沛专属", "home profile");
+  assertText("#main", "目标", "home target");
+  assertText("#main", "按章刷题", "home chapter");
   assert(!document.body.innerHTML.includes("身份证"), "no personal id in UI");
 
   // 题库与词条
@@ -139,17 +138,13 @@ try {
   click("#termSheetClose");
   assert.strictEqual($("#termSheet").hidden, true, "term sheet closes");
 
-  // 三轮复习：跳过与持久化
+  // 首页章节入口：每章可直接开练
   await nav('#tabbar [data-path="home"]');
-  await nav('.round-card[data-round="1"]');
+  await nav(".chapter-btn");
   s = api.getSession();
-  assert(s && s.mode === "round" && s.round === 1, "round session");
-  click('[data-action="skip"]');
-  let st2 = api.getState();
-  assert(st2.rounds[1].skipped[s.ids[0]] === true, "skipped persisted");
+  assert(s && s.mode === "practice" && s.ids.length === 2, "chapter session should contain the 2 source items of chapter 1");
+  assertText("#main", "第一章", "quiz chapter title");
   await nav('[data-action="exit-quiz"]');
-  await nav('#tabbar [data-path="home"]');
-  assertText(".round-card[data-round='1']", "1 / 4", "round1 progress reflects skip");
 
   // 教材基础过关：只勾选自己学过的 + 自定义知识点
   await nav('#tabbar [data-path="notes"]');
@@ -161,7 +156,7 @@ try {
   customChapter.value = "自定义章节";
   customTitle.value = "测试知识点";
   click('[data-action="add-note"]');
-  st2 = api.getState();
+  let st2 = api.getState();
   assert(st2.notes.selected.n1 === true, "note selected");
   assert(st2.notes.mastered.n1 === true, "note mastered");
   assert(st2.notes.custom.some((n) => n.title === "测试知识点"), "custom note added");

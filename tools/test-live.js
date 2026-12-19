@@ -33,9 +33,9 @@ function webkitExe() {
   assert(resp && resp.status() === 200, "live HTTP status");
   await page.waitForSelector("#main .page");
   const text = await page.locator("#main").innerText();
-  assert(text.includes("南华大学 · 大一 · 药学系"), "live profile");
-  assert(text.includes("目标分"), "live target");
-  assert(text.includes("南华资料检索"), "live report section");
+  assert(text.includes("南华大学 · 沛沛专属"), "live profile");
+  assert(text.includes("目标"), "live target");
+  assert(text.includes("按章刷题"), "live chapter section");
 
   const liveData = await page.evaluate(() => {
     const D = window.__MH_TEST__.getData();
@@ -69,7 +69,7 @@ function webkitExe() {
   await dpage.goto(LIVE, { waitUntil: "networkidle", timeout: 60000 });
   await dpage.waitForSelector("#main .page");
   const dtext = await dpage.locator("#main").innerText();
-  assert(dtext.includes("南华大学 · 大一 · 药学系"), "live desktop profile");
+  assert(dtext.includes("南华大学 · 沛沛专属"), "live desktop profile");
   const doverflow = await dpage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(doverflow <= 1, "live desktop overflow: " + doverflow);
   await dpage.screenshot({ path: path.join(OUT, "live-desktop-webkit.png"), fullPage: true });

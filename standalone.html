@@ -514,6 +514,97 @@ code, .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
+/* iOS-style calm layer: white cards, soft grey canvas, quiet chrome */
+:root {
+  --bg: #f2f2f7;
+  --bg-deep: #e9e9ee;
+  --card: #ffffff;
+  --card2: #f7f7fa;
+  --text: #1c1c1e;
+  --muted: #8e8e93;
+  --line: #e5e5ea;
+  --accent: #a61b29;
+  --accent-2: #1f6f5c;
+  --accent-soft: #fdeceb;
+  --gold: #a9772f;
+  --gold-soft: #fbf2e4;
+  --good: #1f8a4c;
+  --good-soft: #e8f5ec;
+  --bad: #c0392b;
+  --bad-soft: #fdecea;
+  --warn: #9a6419;
+  --warn-soft: #fbf1dd;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .035), 0 4px 14px rgba(0, 0, 0, .04);
+  --shadow-deep: 0 10px 28px rgba(40, 32, 28, .16);
+  --radius: 20px;
+}
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --bg-deep: #111113;
+  --card: #1c1c1e;
+  --card2: #2c2c2e;
+  --text: #f5f5f7;
+  --muted: #98989d;
+  --line: #38383a;
+  --accent: #ff6961;
+  --accent-2: #66c9b5;
+  --accent-soft: #3a1d1b;
+  --gold: #e3b56d;
+  --gold-soft: #352b1c;
+  --good: #75d59a;
+  --good-soft: #1c3325;
+  --bad: #ff8a80;
+  --bad-soft: #3a2220;
+  --warn: #e6b566;
+  --warn-soft: #372b16;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 6px 18px rgba(0, 0, 0, .18);
+  --shadow-deep: 0 14px 36px rgba(0, 0, 0, .4);
+}
+body { background: var(--bg); }
+h1, h2, h3, .serif, .brand b, .sheet-head b, .note-head b, .round-card b, .compare-head b { font-family: inherit; }
+.card { border: 0; box-shadow: var(--shadow); }
+.hero {
+  background: linear-gradient(155deg, #6e1c27 0%, #8e2b36 55%, #aa4650 100%);
+  border-radius: 22px; box-shadow: 0 10px 26px rgba(110, 28, 39, .18);
+  padding: 22px 18px 18px;
+}
+.hero:after { display: none; }
+.hero h1 { font-size: 27px; letter-spacing: .2px; margin: 2px 0 0; }
+.hero-metrics { gap: 8px; margin: 18px 0 16px; }
+.hero-metric { background: rgba(255, 255, 255, .13); border: 0; border-radius: 14px; padding: 10px 4px; }
+.hero-metric b { font-size: 20px; }
+.hero-metric span { font-size: 10.5px; }
+.hero-actions .btn { min-height: 44px; border-radius: 13px; }
+.hero .btn.primary { background: #fff; color: #7a1f2b; box-shadow: none; }
+.hero .btn { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .28); color: #fff; box-shadow: none; }
+.quick-grid { gap: 10px; }
+.quick { border: 0; box-shadow: none; border-radius: 17px; min-height: 72px; padding: 13px; gap: 12px; }
+.quick b { font-size: 16px; }
+.quick .q-ico { background: var(--card2); border-radius: 13px; }
+.chapter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.chapter-btn {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  min-height: 67px; padding: 12px 14px; text-align: left;
+  background: var(--card); border: 0; border-radius: 17px; box-shadow: var(--shadow);
+}
+.chapter-btn b { font-size: 16px; line-height: 1.25; }
+.chapter-btn span { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.chapter-btn:active { background: var(--card2); }
+.chapter-btn.active { background: var(--accent); color: #fff; }
+.chapter-btn.active span { color: rgba(255, 255, 255, .78); }
+.chip { border-radius: 999px; }
+.chip.active { box-shadow: 0 2px 8px rgba(166, 27, 41, .16); }
+.btn { border-radius: 13px; }
+#tabbar { background: var(--card); border-top-color: var(--line); }
+@media (min-width: 640px) {
+  .chapter-grid { grid-template-columns: repeat(3, 1fr); }
+  .hero h1 { font-size: 31px; }
+}
+@media (max-width: 380px) {
+  .chapter-grid { gap: 8px; }
+  .chapter-btn { min-height: 62px; padding: 11px 12px; }
+}
+
 </style>
 </head>
 <body>
@@ -547,9 +638,9 @@ window.__DATA__ = {
   "title": "中国近现代史纲要",
   "brand": "纲要刷题",
   "school": "南华大学",
-  "grade": "大一",
-  "major": "药学系",
-  "profileText": "南华大学 · 大一 · 药学系",
+  "grade": "沛沛专属",
+  "major": "",
+  "profileText": "南华大学 · 沛沛专属",
   "course": "中国近现代史纲要 / 中国近代史",
   "scope": "中国近现代史（1840 年至今）",
   "textbook": "《中国近现代史纲要》（2023 年版）· 默认版本，待与任课老师确认",
@@ -60700,7 +60791,7 @@ window.__DATA__ = {
   function uniqueBy(a, key) {
     const seen = new Set();
     return a.filter(function (x) {
-      const k = typeof key === "function" ? key(x) : x[key];
+      const k = key == null ? x : (typeof key === "function" ? key(x) : x[key]);
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
@@ -60774,9 +60865,9 @@ window.__DATA__ = {
         title: "中国近现代史纲要",
         brand: "纲要刷题",
         school: "南华大学",
-        grade: "大一",
-        major: "药学系",
-        profileText: "南华大学 · 大一 · 药学系",
+        grade: "沛沛专属",
+        major: "",
+        profileText: "南华大学 · 沛沛专属",
         course: "中国近现代史纲要 / 中国近代史",
         scope: "待确认",
         textbook: "《中国近现代史纲要》（2023 年版）· 默认版本，待确认",
@@ -61026,6 +61117,27 @@ window.__DATA__ = {
     return count;
   }
   function sourceItems() { return DATA.items.filter(function (q) { return q.origin === "资料原题"; }); }
+  function chapterNo(name) {
+    const s = String(name || "");
+    const digit = s.match(/^第\s*(\d+)\s*章/);
+    if (digit) return Number(digit[1]);
+    const cn = s.match(/^第\s*([一二三四五六七八九十]+)\s*章/);
+    if (cn) {
+      const map = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+      const raw = cn[1];
+      if (raw.length === 1) return map[raw];
+      if (raw[0] === "十") return 10 + (map[raw[1]] || 0);
+      return (map[raw[0]] || 0) * 10 + (map[raw[1]] || 0);
+    }
+    return 999;
+  }
+  function shortChapter(name) {
+    const s = String(name || "");
+    const cn = s.match(/^第[一二三四五六七八九十]+章/);
+    if (cn) return cn[0];
+    const m = s.match(/^第\s*(\d+)\s*章/);
+    return m ? "第" + m[1] + "章" : s;
+  }
 
   /* ---------------- 词条和标注 ---------------- */
   function findTerm(token) {
@@ -61319,99 +61431,52 @@ window.__DATA__ = {
     let h = '<div class="page">';
     h += topbar(DATA.meta.brand || "纲要刷题", DATA.meta.profileText, '<button class="icon-btn" type="button" data-action="theme" title="切换深浅色" aria-label="切换深浅色">◐</button>');
     h += '<section class="hero">' +
-      '<div class="hero-top"><span class="pill">南华大学 · 大一 · 药学系</span><span class="pill">' + esc(DATA.meta.textbook.indexOf("2023") >= 0 ? "2023 年版 · 待确认" : "教材待确认") + '</span></div>' +
-      '<h1>中国近现代史<br><span>三轮刷题 · 课本过关</span></h1>' +
-      '<div class="hero-sub">' + esc(DATA.meta.scope) + '</div>' +
+      '<h1>中国近现代史<br><span>期末刷题</span></h1>' +
       '<div class="hero-metrics">' +
-      '<div class="hero-metric"><b>' + target + '<small style="font-size:11px">/100</small></b><span>目标分</span></div>' +
-      '<div class="hero-metric"><b>' + (cnt === null ? "待定" : (cnt < 0 ? "已结束" : cnt + "天")) + '</b><span>考试倒计时</span></div>' +
-      '<div class="hero-metric"><b>' + td.answered + '<small style="font-size:11px">/' + todayGoal + '</small></b><span>今日刷题</span></div>' +
+      '<div class="hero-metric"><b>' + target + '<small style="font-size:11px">/100</small></b><span>目标</span></div>' +
+      '<div class="hero-metric"><b>' + (cnt === null ? "—" : (cnt < 0 ? "已结束" : cnt + "天")) + '</b><span>距考试</span></div>' +
+      '<div class="hero-metric"><b>' + td.answered + '<small style="font-size:11px">/' + todayGoal + '</small></b><span>今日</span></div>' +
       '<div class="hero-metric"><b>' + st.accuracy + '<small style="font-size:11px">%</small></b><span>正确率</span></div>' +
       '</div>' +
       '<div class="hero-actions">' +
-      (hasBank ? '<button class="btn light" type="button" data-action="nav" data-path="quiz">开始刷题</button>' : '<button class="btn light" type="button" data-action="nav" data-path="data">导入题库</button>') +
-      '<button class="btn light" type="button" data-action="nav" data-path="rounds">三轮复习</button>' +
+      (hasBank ? '<button class="btn primary" type="button" data-action="nav" data-path="quiz">开始刷题</button>' : '<button class="btn primary" type="button" data-action="nav" data-path="data">导入题库</button>') +
+      '<button class="btn" type="button" data-action="nav" data-path="wrong">错题本</button>' +
       '</div>' +
-      '<div class="hero-note">' + (DATA.meta.note ? esc(DATA.meta.note) : "数据只保存在本机；可随时导出 / 导入备份。") + '</div>' +
       '</section>';
 
     if (!hasBank) {
-      h += '<div class="notice warn"><strong>先把资料放进复习册。</strong><br>' + esc(DATA.meta.dataStatusText || "尚未导入可核验资料。") +
-        '<div class="btn-row" style="margin-top:10px"><button class="btn primary small" type="button" data-action="nav" data-path="sources">看检索报告</button>' +
-        '<button class="btn small" type="button" data-action="nav" data-path="data">导入题库 / 备份</button></div></div>';
-    } else {
-      h += '<div class="notice ink"><strong>当前题库：</strong>' + fmtNum(DATA.items.length) + ' 道题 · ' + fmtNum(DATA.terms.length) + ' 个词条 · ' +
-        fmtNum(src.length) + ' 道资料原题。先用前三轮吃透原题，再做教材过关和扩展题。</div>';
+      h += '<div class="notice warn">还没有题库，请先导入学习资料。</div>';
     }
 
-    if (DATA.terms.length) {
-      const dayNo = Math.floor(Date.now() / 86400000);
-      const picks = [];
-      for (let i = 0; i < Math.min(3, DATA.terms.length); i++) picks.push(DATA.terms[(dayNo + i) % DATA.terms.length]);
-      h += '<div class="card daily-terms"><div class="section-head" style="margin:0 0 8px"><h2>今日词条</h2><button class="link" type="button" data-action="nav" data-path="terms">全部词条</button></div><div class="keyword-row">' +
-        picks.map(function (t) { return '<button type="button" class="term-chip" data-action="term" data-term="' + escAttr(t.id) + '">' + esc(t.name) + '</button>'; }).join("") +
-        '</div><p class="tiny muted" style="margin-top:8px">点一下看释义、来源和章节；两类词条会单独标注。</p></div>';
+    const chapters = uniqueBy(src.map(function (q) { return q.chapter; }).filter(Boolean)).sort(function (a, b) { return chapterNo(a) - chapterNo(b); });
+    if (chapters.length) {
+      h += '<div class="section-head"><h2>按章刷题</h2><button class="link" type="button" data-action="nav" data-path="quiz">全部章节</button></div>';
+      h += '<div class="chapter-grid">';
+      chapters.forEach(function (ch) {
+        const n = src.filter(function (q) { return q.chapter === ch; }).length;
+        h += '<button class="chapter-btn" type="button" data-action="start-chapter" data-chapter="' + escAttr(ch) + '"><b>' + esc(shortChapter(ch)) + '</b><span>' + fmtNum(n) + ' 题</span></button>';
+      });
+      h += '</div>';
     }
 
-    h += '<div class="section-head"><h2>三轮资料原题</h2><button class="link" type="button" data-action="nav" data-path="rounds">进入三轮</button></div>';
-    h += '<div class="round-grid">';
-    [1, 2, 3].forEach(function (r) {
-      const done = roundsDone[r - 1];
-      const p = pct(done, src.length);
-      h += '<button class="round-card" type="button" data-action="start-round" data-round="' + r + '">' +
-        '<div class="rc-top"><span>第 ' + r + ' 轮</span><span>' + p + '%</span></div>' +
-        '<b>' + (src.length === 0 ? "待导入原题" : (done >= src.length ? "已完成" : "资料原题")) + '</b>' +
-        '<div class="progress-line ' + (r === 2 ? "teal" : (r === 3 ? "gold" : "")) + '"><i style="width:' + p + '%"></i></div>' +
-        '<div class="rc-count">' + done + ' / ' + src.length + ' 道</div>' +
-        '</button>';
-    });
-    h += '</div>';
-
-    h += '<div class="section-head"><h2>学习路径</h2><span class="tiny muted">只做资料原题 → 课本 → 扩展 → 模拟</span></div>';
-    h += '<div class="card"><div class="path">';
-    const steps = [
-      { name: "三轮资料原题", desc: "每一轮覆盖全部资料原题，可跳过，进度自动保存", done: allRoundsDone, current: !allRoundsDone && src.length > 0 },
-      { name: "教材基础过关", desc: "只勾选老师讲过 / 自己学过的知识点", done: notesCount > 0 && selectedCount === notesCount && masteredCount === notesCount, current: allRoundsDone && notesCount > 0 },
-      { name: "扩展题库", desc: "资料改写、人工拓展、教材原文拓展分开标注", done: DATA.items.some(function (q) { return q.origin !== "资料原题"; }), current: false },
-      { name: "模拟考", desc: "按学校题型和分值组卷，客观自动判分、主观自评", done: mockDone, current: mockDone ? false : false }
-    ];
-    steps.forEach(function (s, i) {
-      h += '<div class="path-step ' + (s.done ? "done" : (s.current ? "current" : "")) + '">' +
-        '<div class="path-num">' + (s.done ? "✓" : (i + 1)) + '</div>' +
-        '<div class="path-body"><b>' + esc(s.name) + '</b><small>' + esc(s.desc) + '</small></div>' +
-        '<span class="pill ' + (s.done ? "good" : "soft") + '">' + (s.done ? "已完成" : "待完成") + '</span>' +
-        '</div>';
-    });
-    h += '</div></div>';
-
-    h += '<div class="section-head"><h2>继续学习</h2><span class="tiny muted">正确率 ' + st.accuracy + '% · 已学 ' + fmtTime(st.seconds) + '</span></div>';
+    h += '<div class="section-head"><h2>常用</h2></div>';
     h += '<div class="quick-grid">' +
-      quickCard("刷题", "按题型 / 时期 / 来源筛选", "quiz", "✎") +
-      quickCard("错题本", st.wrong + " 道待复习", "wrong", "↺") +
-      quickCard("教材过关", selectedCount + " 个已选知识点", "notes", "册") +
-      quickCard("名词解释", fmtNum(DATA.terms.length) + " 个词条", "terms", "释") +
-      quickCard("速记 / 时间轴", "结论、年代、对比卡片", "notes", "⌁") +
-      quickCard("模拟考", mockDone ? "最近 " + state.mocks[0].score + " 分" : "尚未开始", "mock", "◎") +
-      quickCard("统计", "薄弱专题与每日时长", "stats", "▥") +
-      quickCard("番茄钟", "25 分钟专注", "pomodoro", "◷") +
+      quickCard("错题本", "wrong", "↺") +
+      quickCard("模拟考", "mock", "◎") +
+      quickCard("教材过关", "notes", "册") +
+      quickCard("名词解释", "terms", "释") +
       '</div>';
-
-    h += '<div class="card summary-card"><div class="section-head" style="margin:0 0 6px"><h2>南华资料检索</h2><button class="link" type="button" data-action="nav" data-path="sources">来源与缺口</button></div>' +
-      '<p>' + (hasBank
-        ? '已导入学习通课程作业 <strong>' + fmtNum(src.length) + ' 道</strong>（第1—7、9—10章及洋务运动随堂测试），第8章学习通没有作业；公开渠道未找到可核验的南华近年真题。学习通作业不是南华官方期末试卷，题库为个人复习整理。'
-        : '已查官方课程页、2025 年教学展示与公开网络线索。当前<strong>未找到可核验的南华近年真题</strong>；网络文档只作线索，不冒充官方试卷。题库等你的考试范围和资料确认后再批量生成。') + '</p>' +
-      '<div class="btn-row" style="margin-top:11px"><button class="btn small" type="button" data-action="nav" data-path="sources">查看检索报告</button><button class="btn small" type="button" data-action="nav" data-path="data">导入资料</button></div></div>';
     h += '</div>';
     return h;
   }
-  function quickCard(title, sub, path, ico) {
-    return '<button class="quick" type="button" data-action="nav" data-path="' + path + '"><span class="q-ico">' + ico + '</span><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span></button>';
+  function quickCard(title, path, ico) {
+    return '<button class="quick" type="button" data-action="nav" data-path="' + path + '"><span class="q-ico">' + ico + '</span><b>' + esc(title) + '</b></button>';
   }
 
   /* ---------------- 刷题菜单 ---------------- */
   function filterItems() {
     const f = ui.filter;
-    return DATA.items.filter(function (q) {
+    return sourceItems().filter(function (q) {
       if (f.type && q.type !== f.type) return false;
       if (f.period && q.period !== f.period) return false;
       if (f.chapter && q.chapter !== f.chapter) return false;
@@ -61426,36 +61491,28 @@ window.__DATA__ = {
   }
   function renderPracticeMenu() {
     const f = ui.filter;
+    const all = sourceItems();
     const counts = {};
-    DATA.items.forEach(function (q) { counts[q.type] = (counts[q.type] || 0) + 1; });
-    const periods = uniqueBy(DATA.items.map(function (q) { return q.period; }).filter(Boolean)).sort();
-    const chapters = uniqueBy(DATA.items.map(function (q) { return q.chapter; }).filter(Boolean)).sort();
-    const topics = uniqueBy(DATA.items.filter(function (q) { return !f.chapter || q.chapter === f.chapter; }).map(function (q) { return q.topic; }).filter(Boolean)).sort();
-    const sources = uniqueBy(DATA.items.map(function (q) { return q.source; }).filter(Boolean)).sort();
+    all.forEach(function (q) { counts[q.type] = (counts[q.type] || 0) + 1; });
+    const chapters = uniqueBy(all.map(function (q) { return q.chapter; }).filter(Boolean)).sort(function (a, b) { return chapterNo(a) - chapterNo(b); });
     const list = filterItems();
-    let h = '<div class="page">' + topbar("刷题", DATA.meta.profileText);
-    h += '<div class="card"><div class="section-head" style="margin:0 0 4px"><h2>按题型</h2><span class="tiny muted">' + fmtNum(DATA.items.length) + ' 道题</span></div>';
-    h += '<div class="type-grid">' +
-      '<button class="type-card ' + (!f.type ? "active" : "") + '" type="button" data-action="filter-type" data-value=""><span class="t-ico">全</span><b>全部题型</b><small>不限制题型</small><span class="t-count">' + fmtNum(DATA.items.length) + '</span></button>' +
-      TYPE_ORDER.map(function (t) {
-        return '<button class="type-card ' + (f.type === t ? "active" : "") + '" type="button" data-action="filter-type" data-value="' + t + '"><span class="t-ico">' + TYPE_ICONS[t] + '</span><b>' + TYPE_LABELS[t] + '</b><small>' + TYPE_HINTS[t] + '</small><span class="t-count">' + fmtNum(counts[t] || 0) + '</span></button>';
+    let h = '<div class="page">' + topbar("刷题", fmtNum(all.length) + " 道题");
+    h += '<div class="card"><div class="section-head" style="margin:0 0 8px"><h2>题型</h2></div><div class="chips">' +
+      '<button class="chip ' + (!f.type ? "active" : "") + '" type="button" data-action="filter-type" data-value="">全部</button>' +
+      TYPE_ORDER.filter(function (t) { return counts[t]; }).map(function (t) {
+        return '<button class="chip ' + (f.type === t ? "active" : "") + '" type="button" data-action="filter-type" data-value="' + t + '">' + TYPE_LABELS[t].replace("题", "") + ' ' + fmtNum(counts[t]) + '</button>';
       }).join("") + '</div></div>';
-
-    h += '<div class="card"><div class="section-head" style="margin:0 0 4px"><h2>时期 / 专题 / 来源</h2><button class="link" type="button" data-action="filter-reset">重置</button></div>';
-    h += '<div class="field" style="margin-top:2px"><b>时期 / 主题</b><div class="chips" style="margin-top:4px"><button class="chip ' + (!f.period ? "active" : "") + '" type="button" data-action="filter-period" data-value="">全部时期</button>' +
-      periods.map(function (x) { return '<button class="chip ' + (f.period === x ? "active" : "") + '" type="button" data-action="filter-period" data-value="' + escAttr(x) + '">' + esc(x) + '</button>'; }).join("") + '</div></div>';
-    h += '<div class="form-grid">' +
-      '<label class="field"><span>章节</span><select data-filter="chapter"><option value="">全部章节</option>' + chapters.map(function (x) { return '<option value="' + escAttr(x) + '" ' + (f.chapter === x ? "selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
-      '<label class="field"><span>专题</span><select data-filter="topic"><option value="">全部专题</option>' + topics.map(function (x) { return '<option value="' + escAttr(x) + '" ' + (f.topic === x ? "selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
-      '<label class="field" style="grid-column:1/-1"><span>来源标签</span><select data-filter="source"><option value="">全部来源</option>' + sources.map(function (x) { return '<option value="' + escAttr(x) + '" ' + (f.source === x ? "selected" : "") + '>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
-      '</div></div>';
-
-    h += '<div class="card start-card"><div class="start-line"><span>当前筛选</span><b>' + fmtNum(list.length) + ' 道题</b></div>' +
+    h += '<div class="card"><div class="section-head" style="margin:0 0 8px"><h2>章节</h2></div><div class="chapter-grid">' +
+      '<button class="chapter-btn ' + (!f.chapter ? "active" : "") + '" type="button" data-action="filter-chapter" data-value=""><b>全部</b></button>' +
+      chapters.map(function (x) {
+        return '<button class="chapter-btn ' + (f.chapter === x ? "active" : "") + '" type="button" data-action="filter-chapter" data-value="' + escAttr(x) + '"><b>' + esc(shortChapter(x)) + '</b></button>';
+      }).join("") + '</div></div>';
+    h += '<div class="card start-card"><div class="start-line"><span>已选</span><b>' + fmtNum(list.length) + ' 道</b></div>' +
       '<div class="start-line"><span>顺序</span><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-action="shuffle-toggle" ' + (ui.shuffle ? "checked" : "") + '> 随机打乱</label></div>' +
       (list.length ? '<button class="btn primary block" type="button" data-action="start-practice">开始刷题</button>' : '') +
       '</div>';
-    if (!DATA.items.length) {
-      h += emptyBlock("稿", "题库还是空的", "没有可核验资料时，本站不编题凑数。先看检索报告，或导入本地题库包。", '<button class="btn primary small" data-action="nav" data-path="data">导入题库</button><button class="btn small" data-action="nav" data-path="sources">看检索报告</button>');
+    if (!all.length) {
+      h += '<div class="notice warn">还没有题库，请先导入学习资料。</div>';
     }
     h += '</div>';
     return h;
@@ -61463,7 +61520,8 @@ window.__DATA__ = {
   function startPractice() {
     const list = filterItems();
     if (!list.length) { toast("当前筛选没有题目"); return; }
-    SESSION = newSession(list.map(function (q) { return q.id; }), "practice", "自由刷题", null);
+    const title = ui.filter.chapter ? shortChapter(ui.filter.chapter) : (ui.filter.type ? TYPE_LABELS[ui.filter.type] : "刷题");
+    SESSION = newSession(list.map(function (q) { return q.id; }), "practice", title, null);
     go("quiz");
   }
   function newSession(ids, mode, title, round) {
@@ -62175,7 +62233,7 @@ window.__DATA__ = {
   function renderData() {
     const counts = typeCounts();
     let h = '<div class="page">' + topbar("题库与备份", "本地保存 · 不上传服务器");
-    h += '<div class="notice"><strong>当前是骨架版。</strong> 题库、词条为空是正常的：没有南华可核验资料时不硬编。你可以导入我后续生成的题库包，或先导入自己的资料整理结果。</div>';
+    h += '<div class="notice">题库已导入：学习通课程作业原题 1407 道，另有自建词条、拓展题与模拟卷。数据只保存在本机浏览器，换设备前请先导出备份。</div>';
     h += '<div class="card"><div class="section-head" style="margin:0 0 5px"><h2>题库概况</h2><span class="pill ' + (DATA.items.length ? "good" : "warn") + '">' + (DATA.items.length ? "已导入" : "空题库") + '</span></div>' +
       '<div class="kv-row"><span>题目总数</span><b>' + fmtNum(DATA.items.length) + '</b></div>' +
       TYPE_ORDER.map(function (t) { return '<div class="kv-row"><span>' + TYPE_LABELS[t] + '</span><b>' + fmtNum(counts[t] || 0) + '</b></div>'; }).join("") +
@@ -62328,7 +62386,7 @@ window.__DATA__ = {
     const rows = [
       ["学习统计", "正确率、薄弱专题、每日时长", "stats", "▥"],
       ["错题本", st.wrong + " 道待复习", "wrong", "↺"],
-      ["模拟考", state.mocks.length ? "最近 " + state.mocks[0].score + " 分" : "按学校题型组卷", "mock", "◎"],
+      ["模拟考", state.mocks.length ? "最近 " + state.mocks[0].score + " 分" : "60 题 · 100 分", "mock", "◎"],
       ["番茄钟", "专注与休息", "pomodoro", "◷"],
       ["题库与备份", "导出 / 导入 / 立即保存", "data", "⇩"],
       ["资料与来源", "南华检索报告与缺口", "sources", "⌕"],
@@ -62337,7 +62395,7 @@ window.__DATA__ = {
     h += '<div class="card"><div class="menu-list">' + rows.map(function (r) {
       return '<button class="menu-row" type="button" data-action="nav" data-path="' + r[2] + '"><span class="mr-ico">' + r[3] + '</span><span class="mr-body"><b>' + r[0] + '</b><small>' + r[1] + '</small></span><span class="mr-arrow">›</span></button>';
     }).join("") + '</div></div>';
-    h += '<div class="notice">当前网站是「骨架 + 检索报告」阶段。数据只保存在这台设备的浏览器；换浏览器或清缓存前请先导出备份。</div>';
+    h += '<div class="notice">数据只保存在这台设备的浏览器；换浏览器或清缓存前请先导出备份。</div>';
     h += '</div>';
     return h;
   }
@@ -62355,6 +62413,10 @@ window.__DATA__ = {
         state.settings.theme = (document.documentElement.getAttribute("data-theme") === "dark") ? "light" : "dark";
         save(true); applyTheme(); render(); break;
       case "filter-type": ui.filter.type = actEl.getAttribute("data-value") || ""; render(); break;
+      case "filter-chapter": ui.filter.chapter = actEl.getAttribute("data-value") || ""; render(); break;
+      case "start-chapter":
+        ui.filter = { type: "", period: "", chapter: actEl.getAttribute("data-chapter") || "", topic: "", source: "" };
+        startPractice(); break;
       case "filter-period": ui.filter.period = actEl.getAttribute("data-value") || ""; render(); break;
       case "filter-reset": ui.filter = { type: "", period: "", chapter: "", topic: "", source: "" }; render(); break;
       case "start-practice": startPractice(); break;

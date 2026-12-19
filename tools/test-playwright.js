@@ -66,8 +66,9 @@ const server = http.createServer((req, res) => {
   });
   await page.waitForSelector("#main .page");
   const homeText = await page.locator("#main").innerText();
-  assert(homeText.includes("南华大学 · 大一 · 药学系"), "home profile");
-  assert(homeText.includes("目标分"), "home target");
+  assert(homeText.includes("南华大学 · 沛沛专属"), "home profile");
+  assert(homeText.includes("目标"), "home target");
+  assert(await page.locator(".chapter-btn").count() >= 4, "home chapter buttons");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(overflow <= 1, "mobile horizontal overflow: " + overflow);
   await page.screenshot({ path: path.join(OUT, "mobile-home-webkit.png"), fullPage: true });
@@ -121,8 +122,8 @@ const server = http.createServer((req, res) => {
   await dpage.evaluate(() => window.__MH_TEST__.setState({ settings: { target: 70, dailyQuestions: 2 }, customData: window.__FIXTURE__ }));
   await dpage.waitForSelector("#main .page");
   const dtext = await dpage.locator("#main").innerText();
-  assert(dtext.includes("南华大学 · 大一 · 药学系"), "desktop profile");
-  assert(dtext.includes("目标分"), "desktop target");
+  assert(dtext.includes("南华大学 · 沛沛专属"), "desktop profile");
+  assert(dtext.includes("目标"), "desktop target");
   const doverflow = await dpage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(doverflow <= 1, "desktop horizontal overflow: " + doverflow);
   await dpage.screenshot({ path: path.join(OUT, "desktop-home-webkit.png"), fullPage: true });
