@@ -248,7 +248,7 @@
   function defaultState() {
     return {
       version: VERSION,
-      settings: { theme: "light", target: 60, examDate: "", dailyQuestions: 20 },
+      settings: { theme: "light", target: Number(BASE_BANK.meta.target) || 60, examDate: BASE_BANK.meta.examDate || "", dailyQuestions: Number(BASE_BANK.meta.dailyQuestions) || 20 },
       progress: {},
       wrong: {},
       rounds: {
@@ -372,7 +372,7 @@
 
   /* ---------------- 日期 / 统计计算 ---------------- */
   function examCountdown() {
-    const ds = state.settings.examDate || "";
+    const ds = state.settings.examDate || DATA.meta.examDate || "";
     if (!ds) return null;
     const d = new Date(ds + "T00:00:00");
     if (isNaN(d.getTime())) return null;
@@ -709,7 +709,7 @@
       '<h1>中国近现代史<br><span>三轮刷题 · 课本过关</span></h1>' +
       '<div class="hero-sub">' + esc(DATA.meta.scope) + '</div>' +
       '<div class="hero-metrics">' +
-      '<div class="hero-metric"><b>' + target + '<small style="font-size:11px">/100</small></b><span>目标分（暂定）</span></div>' +
+      '<div class="hero-metric"><b>' + target + '<small style="font-size:11px">/100</small></b><span>目标分</span></div>' +
       '<div class="hero-metric"><b>' + (cnt === null ? "待定" : (cnt < 0 ? "已结束" : cnt + "天")) + '</b><span>考试倒计时</span></div>' +
       '<div class="hero-metric"><b>' + td.answered + '<small style="font-size:11px">/' + todayGoal + '</small></b><span>今日刷题</span></div>' +
       '<div class="hero-metric"><b>' + st.accuracy + '<small style="font-size:11px">%</small></b><span>正确率</span></div>' +
@@ -783,7 +783,9 @@
       '</div>';
 
     h += '<div class="card summary-card"><div class="section-head" style="margin:0 0 6px"><h2>南华资料检索</h2><button class="link" type="button" data-action="nav" data-path="sources">来源与缺口</button></div>' +
-      '<p>已查官方课程页、2025 年教学展示与公开网络线索。当前<strong>未找到可核验的南华近年真题</strong>；网络文档只作线索，不冒充官方试卷。题库等你的考试范围和资料确认后再批量生成。</p>' +
+      '<p>' + (hasBank
+        ? '已导入学习通课程作业 <strong>' + fmtNum(src.length) + ' 道</strong>（第1—7、9—10章及洋务运动随堂测试），第8章学习通没有作业；公开渠道未找到可核验的南华近年真题。学习通作业不是南华官方期末试卷，题库为个人复习整理。'
+        : '已查官方课程页、2025 年教学展示与公开网络线索。当前<strong>未找到可核验的南华近年真题</strong>；网络文档只作线索，不冒充官方试卷。题库等你的考试范围和资料确认后再批量生成。') + '</p>' +
       '<div class="btn-row" style="margin-top:11px"><button class="btn small" type="button" data-action="nav" data-path="sources">查看检索报告</button><button class="btn small" type="button" data-action="nav" data-path="data">导入资料</button></div></div>';
     h += '</div>';
     return h;
@@ -1661,11 +1663,12 @@
   function renderSettings() {
     const s = state.settings;
     const cnt = examCountdown();
+    const examDate = s.examDate || DATA.meta.examDate || "";
     let h = '<div class="page">' + topbar("设置", "只保存在本机");
-    h += '<div class="card"><div class="notice">范围与教材版本仍是<strong>待确认</strong>状态。请先把课程范围、老师给的考试范围、题型分值告诉我，再批量出题。</div>' +
+    h += '<div class="card"><div class="notice">考试范围按 1840 年至今准备；教材版本和题型分值仍以<strong>任课老师</strong>为准。学习通作业已导入，但不是南华官方期末真题。</div>' +
       '<div class="form-grid" style="margin-top:12px">' +
       '<label class="field"><span>目标分（100 分制）</span><input id="setTarget" type="number" min="0" max="100" value="' + escAttr(s.target) + '"></label>' +
-      '<label class="field"><span>考试日期</span><input id="setExamDate" type="date" value="' + escAttr(s.examDate) + '"></label>' +
+      '<label class="field"><span>考试日期</span><input id="setExamDate" type="date" value="' + escAttr(examDate) + '"></label>' +
       '<label class="field"><span>每日题量目标</span><input id="setDaily" type="number" min="1" max="500" value="' + escAttr(s.dailyQuestions) + '"></label>' +
       '<label class="field"><span>外观</span><select id="setTheme"><option value="light" ' + (s.theme === "light" ? "selected" : "") + '>浅色（纸色）</option><option value="dark" ' + (s.theme === "dark" ? "selected" : "") + '>深色</option><option value="auto" ' + (s.theme === "auto" ? "selected" : "") + '>跟随系统</option></select></label>' +
       '</div>' +
